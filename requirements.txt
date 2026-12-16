@@ -1,0 +1,42 @@
+# Smart University Quality Assistant — backend dependencies
+# Core API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# Settings / env
+pydantic>=2.7
+pydantic-settings>=2.3
+python-dotenv>=1.0
+email-validator>=2.0
+
+# Database (PostgreSQL in production; SQLite works for zero-config dev)
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+alembic>=1.13
+
+# Authentication
+pyjwt>=2.8
+
+# Document processing
+pymupdf>=1.24            # PyMuPDF: page-by-page text extraction
+python-docx>=1.1         # Word .docx text extraction (paragraphs + tables)
+pytesseract>=0.3.10      # OCR fallback (requires the Tesseract binary + ara/eng language data on the system)
+pillow>=10.0
+
+# Embeddings + vector store
+sentence-transformers>=2.7   # BGE-M3 (BAAI/bge-m3) multilingual embeddings; downloads model weights on first use
+chromadb>=0.5                # ChromaDB persistent vector store
+
+# Structured program data + predictive compliance model
+openpyxl>=3.1                # Excel .xlsx/.xlsm import
+scikit-learn>=1.4            # advisory RandomForest compliance model
+joblib>=1.3                  # model persistence
+numpy>=1.26                  # feature arrays for the model
+
+# LLM (any OpenAI-compatible API; Groq + openai/gpt-oss-120b by default)
+httpx>=0.27
+
+# Testing
+pytest>=8.0
+pytest-asyncio>=0.23

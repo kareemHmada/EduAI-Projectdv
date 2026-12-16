@@ -1,0 +1,53 @@
+{
+  "captured_at": "2026-12-08",
+  "llm": {
+    "provider": "openai (OpenAI-compatible API)",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-120b",
+    "temperature": 0.1,
+    "max_tokens": 1500,
+    "timeout_seconds": 60.0,
+    "streaming": true
+  },
+  "embeddings": {
+    "provider": "bge-m3",
+    "model": "BAAI/bge-m3",
+    "notes": "Semantic multilingual embeddings. 'hashing' provider exists only as non-semantic offline fallback."
+  },
+  "vector_store": {
+    "provider": "chroma",
+    "collection": "university_chunks",
+    "persist_dir": "./chroma_db"
+  },
+  "chunking": {
+    "chunk_size": 800,
+    "chunk_overlap": 120,
+    "docx_page_chars": 3000,
+    "notes": "Chunks never cross page boundaries; document/page/chunk IDs and page numbers stored."
+  },
+  "retrieval": {
+    "top_k": 5,
+    "min_relevance": 0.45,
+    "hybrid_search_enabled": true,
+    "rerank_enabled": true,
+    "lexical_candidates": 200,
+    "rrf_k": 60,
+    "max_context_chars": 6000,
+    "followup_context_chars": 1200
+  },
+  "conversation_memory": {
+    "storage": "SQL DB (Conversation/Message/MessageSource tables; SQLite default, PostgreSQL supported via DATABASE_URL)",
+    "history_limit": 10,
+    "history_char_budget": 4000,
+    "ownership": "Conversations/messages are filtered by authenticated user_id; access denied across users."
+  },
+  "api_endpoints": {
+    "ask_json": "POST /chat/ask",
+    "ask_stream_sse": "POST /chat/ask/stream",
+    "sessions": [
+      "/chat/sessions",
+      "/chat/sessions/{id}/messages",
+      "/conversations/*"
+    ]
+  }
+}

@@ -1,0 +1,2071 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مساعد الجودة الجامعي الذكي</title>
+<style>
+  :root{
+    --teal:#0f766e; --teal-dark:#134e4a; --teal-light:#ccfbf1;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --bg:#f4f7fb; --card:#ffffff; --amber:#f59e0b;
+    --user1:#0f766e; --user2:#0d9488;
+    --shadow:0 10px 30px -12px rgba(15,23,42,.18);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:
+      radial-gradient(900px 400px at 100% -10%, #d9f6f1 0%, transparent 60%),
+      radial-gradient(700px 350px at 0% 0%, #e6eefb 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", Tahoma, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hidden{display:none !important}
+  .app{min-height:100%; display:flex; flex-direction:column}
+
+  /* ---------- header ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:14px clamp(14px,4vw,40px);
+    background:linear-gradient(120deg,#0b3b3a 0%, #0f766e 55%, #0ea5a3 100%);
+    color:#fff; box-shadow:0 8px 24px -14px rgba(2,44,44,.9);
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .logo{
+    width:46px;height:46px;border-radius:14px; flex:0 0 auto;
+    display:grid;place-items:center;font-size:24px;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .brand h1{font-size:clamp(15px,2.2vw,19px); margin:0; font-weight:700; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand p{margin:2px 0 0; font-size:12px; color:#c7f3ee; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .user{display:flex; align-items:center; gap:10px; flex:0 0 auto}
+  .user-chip{
+    display:flex; align-items:center; gap:8px; font-size:13px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22);
+    padding:7px 12px; border-radius:999px; max-width:46vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .user-chip .role{color:#a7f3d0; font-size:11px; border-right:1px solid rgba(255,255,255,.3); padding-right:8px}
+
+  /* ---------- buttons ---------- */
+  button{font-family:inherit; cursor:pointer; border:none; transition:.18s ease}
+  button:disabled{opacity:.55; cursor:not-allowed}
+  .primary{
+    background:linear-gradient(135deg,var(--teal) 0%,#0d9488 100%); color:#fff;
+    padding:12px 18px; border-radius:12px; font-weight:700; font-size:14px;
+    box-shadow:0 8px 18px -8px rgba(13,148,136,.65);
+  }
+  .primary:hover:not(:disabled){transform:translateY(-1px); filter:brightness(1.05)}
+  .primary:active:not(:disabled){transform:translateY(0)}
+  .ghost{
+    background:rgba(255,255,255,.10); color:#fff; border:1px solid rgba(255,255,255,.28);
+    padding:8px 14px; border-radius:10px; font-size:13px;
+  }
+  .ghost:hover{background:rgba(255,255,255,.18)}
+  .ghost.dark{color:var(--teal-dark); background:#eef7f5; border-color:#cfe9e4}
+  .ghost.dark:hover{background:#e2f2ef}
+
+  main{flex:1; width:100%; max-width:980px; margin:0 auto; padding:clamp(16px,3vw,30px) clamp(12px,3vw,22px) 28px}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:calc(100vh - 190px); display:grid; place-items:center}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:24px;
+    box-shadow:var(--shadow); padding:clamp(22px,4vw,38px);
+  }
+  .login-card{width:min(440px,100%); text-align:center}
+  .login-card .big-icon{
+    width:64px;height:64px;margin:0 auto 14px;border-radius:20px;
+    display:grid;place-items:center;font-size:32px;
+    background:linear-gradient(135deg,#e0f7f3,#d7ecff); border:1px solid #d5ece8;
+  }
+  .login-card h2{margin:0 0 6px; font-size:22px}
+  .muted{color:var(--muted); font-size:13.5px; line-height:1.7; margin:0 0 20px}
+  label{display:block; text-align:right; font-size:12.5px; font-weight:700; color:#334155; margin:0 2px 7px}
+  input, textarea{
+    width:100%; font-family:inherit; font-size:14.5px; color:var(--ink);
+    background:#f8fafc; border:1.5px solid var(--line); border-radius:12px;
+    padding:12px 14px; outline:none; transition:.18s;
+  }
+  input:focus, textarea:focus{border-color:#14b8a6; background:#fff; box-shadow:0 0 0 4px rgba(20,184,166,.12)}
+  .login-card form{display:flex; flex-direction:column; gap:12px; text-align:right}
+  .login-card .primary{width:100%; margin-top:4px}
+  .row{display:flex; gap:10px}
+  .row .primary{flex:1}
+  .hint{margin-top:8px; padding:10px 12px; border-radius:10px; font-size:12.5px; line-height:1.7;
+    background:#ecfdf5; color:#065f46; border:1px solid #bbf7d0; text-align:right}
+  .hint code{font-size:15px; font-weight:800; letter-spacing:3px; color:#047857; background:#fff; padding:2px 8px; border-radius:6px; border:1px solid #a7f3d0}
+  .error{margin-top:12px; padding:10px 12px; border-radius:10px; font-size:13px;
+    background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; text-align:right}
+  .login-brand{display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:10px}
+  .login-brand-mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0f766e,#14b8a6);display:grid;place-items:center;color:#fff;box-shadow:0 10px 20px -10px rgba(15,118,110,.7)}
+  .login-brand-mark svg{width:26px;height:26px}
+  .login-title{margin:0; font-size:24px; color:#0f172a; letter-spacing:-.2px}
+  .login-sub{margin:6px 0 0; color:#64748b; font-size:13px; line-height:1.8}
+  .role-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:22px 0 10px}
+  .role-card{background:#ffffff; border:1px solid #e6edf3; border-radius:22px; padding:14px 12px 16px; text-align:center; cursor:pointer; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; color:var(--ink); position:relative; overflow:hidden; box-shadow:0 4px 14px -10px rgba(15,23,42,.18)}
+  .role-card:hover{transform:translateY(-4px); border-color:#99d9d2; box-shadow:0 18px 32px -18px rgba(15,23,42,.28)}
+  .role-card:active{transform:translateY(-1px)}
+  .role-card:focus-visible{outline:3px solid rgba(15,118,110,.18); outline-offset:2px}
+  .role-ill{width:100%; height:118px; border-radius:16px; display:flex; align-items:center; justify-content:center; margin-bottom:12px; overflow:hidden}
+  .role-ill svg{width:100%; height:100%; display:block}
+  .role-card .rname{font-weight:800; font-size:18px; margin-bottom:2px; color:#0f172a}
+  .role-card .rsub{font-size:12px; color:#64748b; line-height:1.5; font-weight:500}
+  .role-card[data-demo-key="student"] .role-ill{background:linear-gradient(180deg,#f0f9ff,#e8f2ff)}
+  .role-card[data-demo-key="admin"] .role-ill{background:linear-gradient(180deg,#f5f3ff,#ecebff)}
+  .role-card[data-demo-key="doctor"] .role-ill{background:linear-gradient(180deg,#ecfdf5,#e7f8f0)}
+  .role-card[data-demo-key="teaching_assistant"] .role-ill{background:linear-gradient(180deg,#fff7ed,#fff1df)}
+  .divider{display:flex; align-items:center; gap:10px; color:#94a3b8; font-size:12px; margin:16px 0 8px}
+  .divider::before,.divider::after{content:""; flex:1; height:1px; background:#e5e7eb}
+  .link-btn{background:none; border:none; color:var(--teal); font-weight:700; font-size:13px; padding:8px; cursor:pointer}
+  .link-btn:hover{text-decoration:underline}
+  .auth-tabs{display:flex; gap:8px; background:#f1f5f9; padding:6px; border-radius:14px; margin:18px 0 14px; border:1px solid #e5e7eb}
+  .auth-tab{flex:1; border:none; background:transparent; color:#64748b; font-weight:800; font-size:14px; padding:10px 12px; border-radius:10px; cursor:pointer; transition:.18s ease}
+  .auth-tab.active{background:#fff; color:#0f766e; box-shadow:0 4px 10px -6px rgba(15,23,42,.25)}
+  .auth-tab:hover:not(.active){color:#0f172a}
+  .role-pick{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:6px}
+  .role-pick-item{display:flex; align-items:center; gap:10px; padding:12px 12px; border:1px solid #dbe5ee; border-radius:12px; background:#f8fafc; cursor:pointer; font-weight:700; color:#334155}
+  .role-pick-item:has(input:checked){border-color:#5eead4; background:#f0fdfa; color:#0f766e; box-shadow:inset 0 0 0 1px #5eead4}
+  .role-pick-item input{accent-color:#0f766e; width:16px; height:16px; margin:0}
+  .login-note{font-size:12px; color:#64748b; margin-top:10px; line-height:1.7}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .more-fields{border:1px solid #e5e7eb; border-radius:12px; padding:10px 12px; background:#fafcff}
+  .more-fields summary{cursor:pointer; font-weight:700; color:#475569; font-size:13px}
+  /* ---------- register (matches design mockup) ---------- */
+  .auth-tab{display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.3}
+  .auth-tab .tab-en{font-size:11px; font-weight:600; opacity:.85}
+  .auth-tab.active{background:#0f766e; color:#fff}
+  .auth-tabs{direction:ltr}
+  #registerPane,#loginPane{direction:ltr}
+  .login-sub{direction:ltr; unicode-bidi:plaintext}
+  .reg-heading{margin:4px 0 14px; font-size:14px; font-weight:800; color:#0f172a; text-align:center}
+  .reg-label{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:#334155; margin:0 2px 7px}
+  .reg-input{position:relative}
+  .reg-input svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:#94a3b8; pointer-events:none}
+  .reg-input input{padding-left:40px}
+  .reg-section-title{text-align:center; font-weight:800; font-size:13.5px; color:#0f172a; margin:6px 0 12px}
+  .reg-role-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+  .reg-role-card{position:relative; display:block; background:#fff; border:1.5px solid #e6edf3; border-radius:18px; padding:10px 10px 12px; text-align:center; cursor:pointer; transition:.18s; box-shadow:0 4px 14px -10px rgba(15,23,42,.18)}
+  .reg-role-card:hover{transform:translateY(-2px); border-color:#99d9d2}
+  .reg-role-card input{position:absolute; opacity:0; pointer-events:none}
+  .reg-role-card .role-ill{display:flex; height:92px; margin-bottom:8px}
+  .reg-role-card[data-role-key="student"] .role-ill{background:linear-gradient(180deg,#f0f9ff,#e8f2ff)}
+  .reg-role-card[data-role-key="admin"] .role-ill{background:linear-gradient(180deg,#f5f3ff,#ecebff)}
+  .reg-role-card[data-role-key="doctor"] .role-ill{background:linear-gradient(180deg,#ecfdf5,#e7f8f0)}
+  .reg-role-card[data-role-key="teaching_assistant"] .role-ill{background:linear-gradient(180deg,#fff7ed,#fff1df)}
+  .reg-role-card .rname{display:block; font-weight:800; font-size:15px; color:#0f172a}
+  .reg-role-card .rsub{display:block; font-size:12px; color:#64748b}
+  .reg-check{position:absolute; top:8px; right:8px; width:20px; height:20px; border-radius:50%; background:#0f766e; display:none; place-items:center; z-index:2}
+  .reg-check svg{width:12px; height:12px}
+  .reg-role-card:has(input:checked){border-color:#0f766e; background:#f0fdfa; box-shadow:0 0 0 1px #0f766e inset}
+  .reg-role-card:has(input:checked) .reg-check{display:grid}
+  .reg-role-card:has(input:focus-visible){outline:3px solid rgba(15,118,110,.25); outline-offset:2px}
+  .reg-terms{display:flex !important; align-items:center; gap:8px; text-align:left !important; font-weight:500 !important; font-size:12.5px; color:#334155; cursor:pointer}
+  .reg-terms input{width:16px; height:16px; accent-color:#0f766e; padding:0; flex:none}
+  .reg-terms a{color:#0f766e; font-weight:700; text-decoration:none}
+  .reg-submit{display:flex; align-items:center; justify-content:center; gap:8px; background:#0f766e !important; border-radius:10px !important}
+  .reg-submit svg{width:18px; height:18px}
+  .reg-foot{margin-top:16px; padding-top:14px; border-top:1px solid #e5e7eb; text-align:center; font-size:12px; color:#64748b; line-height:1.9}
+  .link-btn.inline{padding:0; font-size:12px; display:inline}
+  @media (max-width:380px){ .reg-role-grid{gap:10px} .reg-role-card .role-ill{height:76px} }
+  @media (max-width:520px){ .login-card{padding:28px 18px !important} .role-grid{gap:12px} .role-ill{height:100px} .role-card .rname{font-size:16px} .role-pick{grid-template-columns:1fr 1fr} .form-grid{grid-template-columns:1fr} }
+  @media (max-width:380px){ .role-grid{grid-template-columns:1fr 1fr; gap:10px} .role-ill{height:88px} .role-card{padding:10px 8px 12px} .role-pick{grid-template-columns:1fr} }
+
+  /* ---------- chat ---------- */
+  .chat-shell{display:flex; flex-direction:column; gap:12px}
+  .chat-toolbar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:rgba(255,255,255,.72); backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:14px; padding:10px 14px;
+  }
+  .status{display:flex; align-items:center; gap:8px; font-size:12.5px; color:#475569; flex-wrap:wrap}
+  .dot{width:9px;height:9px;border-radius:50%;background:#22c55e; box-shadow:0 0 0 4px rgba(34,197,94,.15); animation:pulse 2.4s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(34,197,94,.06)}}
+  .toolbar-btn{background:#eef7f5; color:var(--teal-dark); border:1px solid #d3e9e5; padding:8px 13px; border-radius:10px; font-size:12.5px; font-weight:600}
+  .toolbar-btn:hover{background:#e2f2ef}
+
+  .messages{
+    flex:1; background:rgba(255,255,255,.55); border:1px solid var(--line);
+    border-radius:20px; padding:clamp(12px,2.5vw,20px);
+    min-height:min(56vh,560px); max-height:calc(100vh - 330px);
+    overflow-y:auto; display:flex; flex-direction:column; gap:14px;
+  }
+  .welcome{max-width:660px; margin:auto; text-align:center; padding:28px 10px}
+  .welcome-icon{font-size:46px; margin-bottom:6px}
+  .welcome h2{margin:0 0 8px; font-size:22px}
+  .welcome p{margin:0 auto 20px; color:var(--muted); font-size:14px; line-height:1.9; max-width:540px}
+  .suggestions{display:flex; flex-wrap:wrap; gap:9px; justify-content:center}
+  .suggestion{
+    background:#fff; border:1.5px solid var(--line); color:#0f4c4a;
+    padding:9px 14px; border-radius:999px; font-size:12.5px; font-weight:600;
+    box-shadow:0 2px 8px -6px rgba(15,23,42,.3);
+  }
+  .suggestion:hover{border-color:#5eead4; background:#f0fdfa; transform:translateY(-1px)}
+
+  .msg{display:flex; gap:9px; max-width:100%}
+  .msg .avatar{
+    width:34px;height:34px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+    font-size:17px; background:#e8f6f3; border:1px solid #d6ece7; align-self:flex-end;
+  }
+  .msg.user{flex-direction:row-reverse; align-self:flex-start}
+  .msg.user .avatar{background:linear-gradient(135deg,var(--teal),#0d9488); border:none; color:#fff; font-size:15px}
+  .bubble-wrap{display:flex; flex-direction:column; gap:6px; max-width:min(86%,720px)}
+  .bubble{
+    padding:12px 15px; border-radius:16px; font-size:14.2px; line-height:1.95;
+    background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px -12px rgba(15,23,42,.35);
+    overflow-wrap:anywhere;
+  }
+  .msg.user .bubble{
+    background:linear-gradient(135deg,var(--user1),var(--user2)); color:#fff;
+    border:none; border-bottom-right-radius:5px;
+  }
+  .msg.bot .bubble{border-bottom-left-radius:5px}
+  .bubble.insufficient{background:#fffbeb; border-color:#fde68a}
+  .msg-meta{display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:#94a3b8; padding:0 6px}
+  .msg.user .msg-meta{justify-content:flex-start}
+  .cite{
+    display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px;
+    margin:0 2px; border-radius:6px; background:#ccfbf1; color:#0f766e;
+    font-size:11px; font-weight:800; vertical-align:2px; border:1px solid #99f6e4;
+  }
+
+  .sources{margin-top:4px; display:flex; flex-direction:column; gap:7px}
+  .sources-title{font-size:11.5px; font-weight:800; color:#64748b; letter-spacing:.2px}
+  .source{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:9px 11px;
+    font-size:12px;
+  }
+  .source.cited{border-color:#99f6e4; background:#f7fffd; box-shadow:0 0 0 1px #ccfbf1 inset}
+  .source-head{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .source-idx{font-weight:800; color:#0f766e; font-size:11px}
+  .source-title{font-weight:700; color:#1e293b; flex:1 1 180px; line-height:1.5}
+  .source-page{color:#64748b; font-size:11.5px; white-space:nowrap}
+  .badge{background:#dcfce7; color:#166534; border:1px solid #bbf7d0; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px}
+  .source details{margin-top:5px}
+  .source summary{cursor:pointer; color:#0f766e; font-size:11.5px; font-weight:700; list-style:none}
+  .source summary::-webkit-details-marker{display:none}
+  .source summary::before{content:"▸ "; font-size:10px}
+  .source[open] summary::before, .source details[open] summary::before{content:"▾ "}
+  .source p{margin:7px 0 0; color:#475569; line-height:1.8; font-size:12px; background:#f8fafc; padding:8px 10px; border-radius:8px}
+
+  .typing{display:flex; gap:5px; padding:14px 16px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#94a3b8; animation:bounce 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
+  .composer{
+    display:flex; align-items:flex-end; gap:9px; background:#fff; border:1.5px solid var(--line);
+    border-radius:18px; padding:8px 8px 8px 12px; box-shadow:var(--shadow);
+  }
+  .composer textarea{
+    border:none; background:transparent; resize:none; max-height:160px; min-height:26px;
+    padding:8px 6px; font-size:14.5px; line-height:1.6; box-shadow:none;
+  }
+  .composer textarea:focus{box-shadow:none; background:transparent}
+  .send{
+    width:44px;height:44px; padding:0; border-radius:13px; flex:0 0 auto;
+    display:grid; place-items:center; font-size:18px;
+  }
+  .disclaimer{text-align:center; color:#94a3b8; font-size:11px; margin:0}
+
+  .toast{
+    position:fixed; inset-inline:0; bottom:22px; margin:auto; width:fit-content; max-width:90vw;
+    background:#0f172a; color:#fff; padding:11px 18px; border-radius:12px; font-size:13px;
+    box-shadow:0 14px 30px -10px rgba(0,0,0,.5); z-index:50;
+  }
+
+  .toolbar-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+  .toolbar-btn.accent{
+    background:linear-gradient(135deg,var(--teal),#0d9488); color:#fff; border:none;
+    box-shadow:0 6px 14px -8px rgba(13,148,136,.8);
+  }
+  .toolbar-btn.accent:hover{filter:brightness(1.06); background:linear-gradient(135deg,var(--teal),#0d9488)}
+
+  /* ---------- upload modal ---------- */
+  .modal{
+    position:fixed; inset:0; z-index:60; display:grid; place-items:center;
+    background:rgba(15,23,42,.45); backdrop-filter:blur(4px); padding:16px;
+  }
+  .modal-card{
+    width:min(560px,100%); background:#fff; border-radius:22px; box-shadow:0 30px 70px -20px rgba(2,6,23,.5);
+    padding:clamp(18px,3vw,26px); animation:pop .18s ease-out; max-height:92vh; overflow:auto;
+  }
+  @keyframes pop{from{transform:translateY(8px) scale(.98); opacity:.6}to{transform:none; opacity:1}}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px}
+  .modal-head h3{margin:0; font-size:18px}
+  .icon-btn{
+    width:34px;height:34px;border-radius:10px; background:#f1f5f9; color:#475569;
+    font-size:16px; display:grid; place-items:center; border:1px solid var(--line);
+  }
+  .icon-btn:hover{background:#e2e8f0}
+  .modal .muted{margin:2px 0 16px; font-size:12.5px}
+  .modal form{display:flex; flex-direction:column; gap:12px; text-align:right}
+  .dropzone{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+    min-height:104px; padding:16px; text-align:center; cursor:pointer;
+    border:2px dashed #b6d9d3; border-radius:14px; background:#f6fdfb; color:#0f766e;
+    font-size:13px; font-weight:600; transition:.18s;
+  }
+  .dropzone:hover,.dropzone.drag{background:#ecfdf8; border-color:#14b8a6; transform:translateY(-1px)}
+  .dropzone small{color:#64748b; font-weight:400; font-size:11.5px}
+  .dropzone input{display:none}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  select{
+    width:100%; font-family:inherit; font-size:14px; color:var(--ink);
+    background:#f8fafc; border:1.5px solid var(--line); border-radius:12px; padding:12px 12px; outline:none;
+  }
+  select:focus{border-color:#14b8a6; background:#fff; box-shadow:0 0 0 4px rgba(20,184,166,.12)}
+  .upload-status{
+    display:none; align-items:center; gap:9px; font-size:12.5px; line-height:1.7;
+    padding:10px 12px; border-radius:10px; border:1px solid #dbeafe; background:#eff6ff; color:#1d4ed8;
+  }
+  .upload-status.show{display:flex}
+  .upload-status.busy::before{
+    content:""; width:14px;height:14px;border-radius:50%; flex:0 0 auto;
+    border:2px solid #93c5fd; border-top-color:#1d4ed8; animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .upload-status.error{background:#fef2f2; border-color:#fecaca; color:#b91c1c}
+  .upload-status.ok{background:#ecfdf5; border-color:#bbf7d0; color:#047857}
+  .upload-status.ok::before{content:"✓"; font-weight:900}
+  .bubble.upload-ok{background:#f0fdfa; border-color:#99f6e4}
+  .doc-meta{display:inline-block; margin-top:5px; color:#64748b; font-size:11.5px}
+
+  @media (max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    .toolbar-actions{width:100%; justify-content:space-between}
+  }
+
+  @media (max-width:640px){
+    .brand p{display:none}
+    .user-chip{max-width:38vw}
+    .messages{max-height:calc(100vh - 300px)}
+    .bubble-wrap{max-width:90%}
+    .msg.user .avatar{display:none}
+  }
+
+  /* ---------- compliance ---------- */
+  .compliance-shell{display:flex; flex-direction:column; gap:12px}
+  .compliance-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  .compliance-card{padding:18px; border-radius:16px}
+  .compliance-card h3{margin:0 0 4px; font-size:15px}
+  .compliance-card .muted{margin:0 0 12px; font-size:12px}
+  .compliance-card input, .compliance-card select{margin-top:0}
+  .compliance-card input[type="file"]{padding:8px; font-size:12px}
+  .compliance-card .field-gap{margin-top:10px}
+  .compliance-wide{grid-column:1/-1}
+  .compliance-actions{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px}
+  .compliance-table{width:100%; border-collapse:collapse; font-size:12.5px}
+  .compliance-table th, .compliance-table td{padding:8px 6px; border-bottom:1px solid #e2e8f0; text-align:right; vertical-align:top}
+  .compliance-table th{color:#64748b; font-size:11px; font-weight:800; white-space:nowrap}
+  .compliance-table td small{color:#94a3b8}
+  .pill{display:inline-block; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800; white-space:nowrap}
+  .pill.met{background:#dcfce7; color:#166534; border:1px solid #bbf7d0}
+  .pill.not_met{background:#fee2e2; color:#991b1b; border:1px solid #fecaca}
+  .pill.insufficient_data{background:#fef3c7; color:#92400e; border:1px solid #fde68a}
+  .compliance-summary{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 12px}
+  .stat{background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-size:11.5px; color:#64748b}
+  .stat b{display:block; font-size:16px; color:var(--teal-dark)}
+  .req-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid #e2e8f0}
+  .req-row .req-title{flex:1 1 220px; font-size:12.5px; font-weight:700; line-height:1.5}
+  .req-row .req-unit{color:#94a3b8; font-size:11px; min-width:38px}
+  .req-row input[type="number"]{width:96px; padding:6px 8px; font-size:12.5px}
+  .req-row select{padding:6px 8px; font-size:12px; width:auto}
+  .req-row .req-save{padding:6px 10px; border-radius:8px; background:#eef7f5; color:var(--teal-dark); border:1px solid #d3e9e5; font-size:12px; font-weight:700}
+  .req-row .req-save:hover{background:#e2f2ef}
+  .manual-fields{display:none; gap:8px; margin-top:10px}
+  .manual-fields.show{display:grid; grid-template-columns:1fr 1fr}
+  .manual-fields .span2{grid-column:1/-1}
+  @media (max-width:780px){
+    .compliance-grid{grid-template-columns:1fr}
+    .manual-fields.show{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div>
+        <h1>مساعد الجودة الجامعي الذكي</h1>
+        <p>اسأل بالعربية أو الإنجليزية — إجابات موثّقة بالمصادر</p>
+      </div>
+    </div>
+    <div id="userArea" class="user hidden">
+      <span id="userChip" class="user-chip"></span>
+      <button id="logoutBtn" class="ghost" type="button">خروج</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ login ============ -->
+        <section id="loginView" class="login-wrap">
+      <div class="card login-card" style="max-width:620px; padding:36px 28px 28px;">
+        <div class="login-brand">
+          <div class="login-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3 2 8l10 5 8-4v5.5c0 .8.7 1.5 1.5 1.5S23 15.3 23 14.5V8L12 3Z" fill="currentColor" fill-opacity=".95"/><path d="M6 10.5V14c0 2.2 2.7 4 6 4s6-1.8 6-4v-3.5l-6 3-6-3Z" fill="currentColor" fill-opacity=".75"/></svg>
+          </div>
+        </div>
+        <h2 class="login-title">Smart University Quality Assistant<br>مساعد الجودة الجامعي الذكي</h2>
+        <p class="login-sub">Quality Assurance &amp; Portal Services &bull; بوابة تسجيل الدخول وإنشاء الحساب</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="Auth mode">
+          <button id="tabLogin" class="auth-tab active" type="button" role="tab" aria-selected="true"><span class="tab-ar">تسجيل الدخول</span><span class="tab-en">Login</span></button>
+          <button id="tabRegister" class="auth-tab" type="button" role="tab" aria-selected="false"><span class="tab-ar">إنشاء حساب</span><span class="tab-en">Create Account</span></button>
+        </div>
+
+        <div id="loginPane">
+          <h3 class="reg-heading">Login &bull; تسجيل الدخول</h3>
+          <p class="muted" style="margin:0 0 14px; font-size:12.5px; line-height:1.7; text-align:center; direction:rtl">أدخل بريدك الجامعي وسنرسل لك رمز دخول لمرة واحدة (OTP).</p>
+          <form id="emailForm">
+            <div>
+              <div class="reg-label"><span>University Email</span><span>البريد الإلكتروني الجامعي</span></div>
+              <div class="reg-input"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input id="email" type="email" value="admin@university.example" autocomplete="email" required dir="ltr"></div>
+            </div>
+            <button id="sendCodeBtn" class="primary reg-submit" type="submit"><span>Send Code / إرسال رمز الدخول</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+          <div class="reg-foot">
+            <div>ليس لديك حساب؟ <button type="button" class="link-btn inline" id="loginToReg">إنشاء حساب</button></div>
+            <div>Don't have an account? <button type="button" class="link-btn inline" id="loginToReg2">Create Account</button></div>
+          </div>
+
+          <div class="divider"><span>أو ادخل بدور تجريبي</span></div>
+          <button id="showDemoBtn" class="link-btn" type="button">عرض الأدوار التجريبية (Student / Doctor / TA / Quality)</button>
+          <div id="rolePicker" class="role-grid hidden" style="margin-top:10px">
+            <button class="role-card" type="button" data-demo-key="student">
+              <div class="role-ill" aria-hidden="true">
+                <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>
+                  <circle cx="162" cy="34" r="18" fill="#dbeafe"/><circle cx="48" cy="96" r="22" fill="#dbeafe"/>
+                  <rect x="132" y="74" width="44" height="34" rx="4" fill="#bfdbfe"/><rect x="136" y="78" width="36" height="26" rx="2" fill="#eff6ff"/>
+                  <path d="M146 86h16M146 92h10" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M84 118c0-18 12-30 28-30s28 12 28 30" fill="url(#s1)"/>
+                  <path d="M100 92l12 12 12-12" fill="#1e40af" opacity=".18"/>
+                  <circle cx="112" cy="58" r="18" fill="#fed7aa"/>
+                  <path d="M94 56c0-14 8-24 18-24s18 10 18 24" fill="#1f2937"/>
+                  <path d="M94 56c4 4 28 6 36-2 0 0-2 10-8 12" fill="#111827" opacity=".15"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M108 70c2 2 6 2 8 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <path d="M112 30 72 46l40 16 40-16-40-16Z" fill="#0f766e"/>
+                  <path d="M92 52v10c0 5 40 5 40 0V52" fill="#14b8a6"/>
+                  <path d="M72 46v14" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="72" cy="63" r="3" fill="#f59e0b"/>
+                  <path d="M154 52l2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1 2-5Z" fill="#fbbf24"/>
+                </svg>
+              </div>
+              <div class="rname">طالب</div>
+              <div class="rsub">Student</div>
+            </button>
+            <button class="role-card" type="button" data-demo-key="admin">
+              <div class="role-ill" aria-hidden="true">
+                <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+                  <circle cx="52" cy="40" r="20" fill="#e0e7ff"/><circle cx="176" cy="92" r="24" fill="#e0e7ff"/>
+                  <path d="M38 112h52v-8H38z" fill="#c7d2fe" rx="2"/><path d="M48 92h32v12H48z" fill="#ddd6fe"/><rect x="56" y="72" width="16" height="20" rx="2" fill="#c7d2fe"/>
+                  <path d="M150 28l10 4v9c0 8-4 13-10 16-6-3-10-8-10-16v-9l10-4Z" fill="#818cf8"/><path d="M150 34v14M143 41h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M84 118c0-18 12-30 28-30s28 12 28 30" fill="url(#a1)"/>
+                  <circle cx="112" cy="58" r="18" fill="#f5d0c5"/>
+                  <path d="M94 56c0-14 8-24 18-24s18 10 18 24" fill="#374151"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M108 70c2 2 6 2 8 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <rect x="98" y="60" width="12" height="8" rx="3" fill="none" stroke="#6366f1" stroke-width="1.5"/>
+                  <rect x="114" y="60" width="12" height="8" rx="3" fill="none" stroke="#6366f1" stroke-width="1.5"/>
+                  <path d="M110 64h4" stroke="#6366f1" stroke-width="1.5"/>
+                  <circle cx="168" cy="70" r="10" fill="none" stroke="#a5b4fc" stroke-width="3"/><path d="M168 64v6l4 3" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="rname">مدير النظام</div>
+              <div class="rsub">Admin</div>
+            </button>
+            <button class="role-card" type="button" data-demo-key="doctor">
+              <div class="role-ill" aria-hidden="true">
+                <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient></defs>
+                  <circle cx="170" cy="42" r="20" fill="#dcfce7"/><circle cx="44" cy="96" r="22" fill="#dcfce7"/>
+                  <path d="M52 44h10v-10h10v10h10v10H72v10H62V54H52z" fill="#86efac" opacity=".7"/>
+                  <path d="M82 118c0-18 13-30 30-30s30 12 30 30" fill="url(#d1)" stroke="#bfdbfe"/>
+                  <path d="M100 90l12 16 12-16" fill="#fff" stroke="#cbd5e1"/>
+                  <path d="M112 106v-6" stroke="#94a3b8" stroke-width="1.5"/>
+                  <circle cx="112" cy="58" r="18" fill="#fcd5b5"/>
+                  <path d="M94 56c0-14 8-24 18-24s18 10 18 24" fill="#5b3a29"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M107 71c3 2 7 2 10 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <path d="M140 88c8 0 14 6 14 14 0 10-10 16-10 16" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M140 88c-4 0-6 4-4 8" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="140" cy="88" r="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                  <circle cx="154" cy="118" r="4" fill="#94a3b8"/>
+                  <path d="M152 68h16M160 60v16" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="rname">دكتور</div>
+              <div class="rsub">Doctor</div>
+            </button>
+            <button class="role-card" type="button" data-demo-key="teaching_assistant">
+              <div class="role-ill" aria-hidden="true">
+                <svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fdba74"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
+                  <circle cx="52" cy="44" r="20" fill="#ffedd5"/><circle cx="176" cy="94" r="24" fill="#ffedd5"/>
+                  <rect x="144" y="46" width="38" height="52" rx="5" fill="#fff" stroke="#fdba74" stroke-width="2"/>
+                  <rect x="156" y="40" width="14" height="10" rx="3" fill="#fed7aa" stroke="#fb923c"/>
+                  <path d="M152 62h22M152 70h22M152 78h14" stroke="#fdba74" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M150 88l4 4 8-10" stroke="#16a34a" stroke-width="2" stroke-linecap="round" fill="none"/>
+                  <path d="M84 118c0-18 12-30 28-30s28 12 28 30" fill="url(#t1)"/>
+                  <circle cx="112" cy="58" r="18" fill="#f5d0c5"/>
+                  <path d="M94 58c0-15 8-25 18-25s18 10 18 25" fill="#7c2d12"/>
+                  <path d="M96 54c6 2 24 2 32-4" fill="none" stroke="#9a3412" stroke-width="2"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M108 70c2 2 6 2 8 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <path d="M68 98l-10 14M68 98l2 16" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="70" cy="96" r="3" fill="#fed7aa" stroke="#fb923c"/>
+                </svg>
+              </div>
+              <div class="rname">مساعد تدريس</div>
+              <div class="rsub">Teaching Assistant</div>
+            </button>
+          </div>
+        </div>
+
+        <div id="registerPane" class="hidden">
+          <h3 class="reg-heading">Create New Account &bull; إنشاء حساب جديد</h3>
+          <form id="registerForm">
+            <div>
+              <div class="reg-label"><span>Full Name</span><span>الاسم الكامل</span></div>
+              <div class="reg-input"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <input id="regName" type="text" placeholder="Ahmed Ali / أحمد علي" autocomplete="name" required maxlength="120"></div>
+            </div>
+            <div>
+              <div class="reg-label"><span>University Email</span><span>البريد الإلكتروني الجامعي</span></div>
+              <div class="reg-input"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input id="regEmail" type="email" placeholder="student@university.edu.eg" autocomplete="email" required dir="ltr"></div>
+            </div>
+
+            <div>
+              <div class="reg-section-title">Select Your Role &bull; اختر دورك</div>
+              <div class="reg-role-grid" id="regRolePick">
+                  <label class="reg-role-card" data-role-key="student">
+                    <input type="radio" name="regRole" value="student" checked>
+                    <span class="reg-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="role-ill" aria-hidden="true"><svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="s1r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs>
+                  <circle cx="162" cy="34" r="18" fill="#dbeafe"/><circle cx="48" cy="96" r="22" fill="#dbeafe"/>
+                  <rect x="132" y="74" width="44" height="34" rx="4" fill="#bfdbfe"/><rect x="136" y="78" width="36" height="26" rx="2" fill="#eff6ff"/>
+                  <path d="M146 86h16M146 92h10" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M84 118c0-18 12-30 28-30s28 12 28 30" fill="url(#s1r)"/>
+                  <path d="M100 92l12 12 12-12" fill="#1e40af" opacity=".18"/>
+                  <circle cx="112" cy="58" r="18" fill="#fed7aa"/>
+                  <path d="M94 56c0-14 8-24 18-24s18 10 18 24" fill="#1f2937"/>
+                  <path d="M94 56c4 4 28 6 36-2 0 0-2 10-8 12" fill="#111827" opacity=".15"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M108 70c2 2 6 2 8 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <path d="M112 30 72 46l40 16 40-16-40-16Z" fill="#0f766e"/>
+                  <path d="M92 52v10c0 5 40 5 40 0V52" fill="#14b8a6"/>
+                  <path d="M72 46v14" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="72" cy="63" r="3" fill="#f59e0b"/>
+                  <path d="M154 52l2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1 2-5Z" fill="#fbbf24"/>
+                </svg></span>
+                    <span class="rname">طالب</span>
+                    <span class="rsub">Student</span>
+                  </label>
+                  <label class="reg-role-card" data-role-key="doctor">
+                    <input type="radio" name="regRole" value="instructor">
+                    <span class="reg-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="role-ill" aria-hidden="true"><svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="d1r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient></defs>
+                  <circle cx="170" cy="42" r="20" fill="#dcfce7"/><circle cx="44" cy="96" r="22" fill="#dcfce7"/>
+                  <path d="M52 44h10v-10h10v10h10v10H72v10H62V54H52z" fill="#86efac" opacity=".7"/>
+                  <path d="M82 118c0-18 13-30 30-30s30 12 30 30" fill="url(#d1r)" stroke="#bfdbfe"/>
+                  <path d="M100 90l12 16 12-16" fill="#fff" stroke="#cbd5e1"/>
+                  <path d="M112 106v-6" stroke="#94a3b8" stroke-width="1.5"/>
+                  <circle cx="112" cy="58" r="18" fill="#fcd5b5"/>
+                  <path d="M94 56c0-14 8-24 18-24s18 10 18 24" fill="#5b3a29"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M107 71c3 2 7 2 10 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <path d="M140 88c8 0 14 6 14 14 0 10-10 16-10 16" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M140 88c-4 0-6 4-4 8" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="140" cy="88" r="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                  <circle cx="154" cy="118" r="4" fill="#94a3b8"/>
+                  <path d="M152 68h16M160 60v16" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
+                </svg></span>
+                    <span class="rname">دكتور</span>
+                    <span class="rsub">Doctor</span>
+                  </label>
+                  <label class="reg-role-card" data-role-key="teaching_assistant">
+                    <input type="radio" name="regRole" value="teaching_assistant">
+                    <span class="reg-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="role-ill" aria-hidden="true"><svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="t1r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fdba74"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
+                  <circle cx="52" cy="44" r="20" fill="#ffedd5"/><circle cx="176" cy="94" r="24" fill="#ffedd5"/>
+                  <rect x="144" y="46" width="38" height="52" rx="5" fill="#fff" stroke="#fdba74" stroke-width="2"/>
+                  <rect x="156" y="40" width="14" height="10" rx="3" fill="#fed7aa" stroke="#fb923c"/>
+                  <path d="M152 62h22M152 70h22M152 78h14" stroke="#fdba74" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M150 88l4 4 8-10" stroke="#16a34a" stroke-width="2" stroke-linecap="round" fill="none"/>
+                  <path d="M84 118c0-18 12-30 28-30s28 12 28 30" fill="url(#t1r)"/>
+                  <circle cx="112" cy="58" r="18" fill="#f5d0c5"/>
+                  <path d="M94 58c0-15 8-25 18-25s18 10 18 25" fill="#7c2d12"/>
+                  <path d="M96 54c6 2 24 2 32-4" fill="none" stroke="#9a3412" stroke-width="2"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M108 70c2 2 6 2 8 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <path d="M68 98l-10 14M68 98l2 16" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="70" cy="96" r="3" fill="#fed7aa" stroke="#fb923c"/>
+                </svg></span>
+                    <span class="rname">مساعد تدريس</span>
+                    <span class="rsub">Teaching Assistant</span>
+                  </label>
+                  <label class="reg-role-card" data-role-key="admin">
+                    <input type="radio" name="regRole" value="quality">
+                    <span class="reg-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="role-ill" aria-hidden="true"><svg viewBox="0 0 220 140" xmlns="http://www.w3.org/2000/svg">
+                  <defs><linearGradient id="a1r" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+                  <circle cx="52" cy="40" r="20" fill="#e0e7ff"/><circle cx="176" cy="92" r="24" fill="#e0e7ff"/>
+                  <path d="M38 112h52v-8H38z" fill="#c7d2fe" rx="2"/><path d="M48 92h32v12H48z" fill="#ddd6fe"/><rect x="56" y="72" width="16" height="20" rx="2" fill="#c7d2fe"/>
+                  <path d="M150 28l10 4v9c0 8-4 13-10 16-6-3-10-8-10-16v-9l10-4Z" fill="#818cf8"/><path d="M150 34v14M143 41h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M84 118c0-18 12-30 28-30s28 12 28 30" fill="url(#a1r)"/>
+                  <circle cx="112" cy="58" r="18" fill="#f5d0c5"/>
+                  <path d="M94 56c0-14 8-24 18-24s18 10 18 24" fill="#374151"/>
+                  <circle cx="106" cy="62" r="2" fill="#374151"/><circle cx="118" cy="62" r="2" fill="#374151"/>
+                  <path d="M108 70c2 2 6 2 8 0" stroke="#9a6b4f" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                  <rect x="98" y="60" width="12" height="8" rx="3" fill="none" stroke="#6366f1" stroke-width="1.5"/>
+                  <rect x="114" y="60" width="12" height="8" rx="3" fill="none" stroke="#6366f1" stroke-width="1.5"/>
+                  <path d="M110 64h4" stroke="#6366f1" stroke-width="1.5"/>
+                  <circle cx="168" cy="70" r="10" fill="none" stroke="#a5b4fc" stroke-width="3"/><path d="M168 64v6l4 3" stroke="#818cf8" stroke-width="2" stroke-linecap="round"/>
+                </svg></span>
+                    <span class="rname">مدير الجودة</span>
+                    <span class="rsub">Quality Admin</span>
+                  </label>
+              </div>
+            </div>
+
+            <details class="more-fields">
+              <summary>بيانات إضافية (اختياري) &bull; Additional details (optional)</summary>
+              <div class="form-grid" style="margin-top:12px">
+                <div><label for="regNameAr">الاسم بالعربية</label><input id="regNameAr" type="text" placeholder="أحمد محمد علي" maxlength="255"></div>
+                <div><label for="regPhone">رقم الهاتف</label><input id="regPhone" type="tel" placeholder="01xxxxxxxxx" dir="ltr" maxlength="32"></div>
+              </div>
+              <div class="form-grid" style="margin-top:12px">
+                <div id="studentIdWrap"><label for="regStudentId">الرقم الجامعي / Student ID</label><input id="regStudentId" type="text" placeholder="2024xxxx" dir="ltr" maxlength="64"></div>
+                <div id="employeeIdWrap" class="hidden"><label for="regEmployeeId">الرقم الوظيفي / Employee ID</label><input id="regEmployeeId" type="text" placeholder="EMP-xxxx" dir="ltr" maxlength="64"></div>
+                <div><label for="regNationalId">الرقم القومي</label><input id="regNationalId" type="text" placeholder="الرقم القومي" dir="ltr" maxlength="32"></div>
+              </div>
+              <div class="form-grid" style="margin-top:12px">
+                <div><label for="regFaculty">الكلية</label><input id="regFaculty" type="text" placeholder="كلية الهندسة" maxlength="255"></div>
+                <div><label for="regDepartment">القسم</label><input id="regDepartment" type="text" placeholder="قسم الحاسبات" maxlength="255"></div>
+              </div>
+              <div class="form-grid" style="margin-top:12px">
+                <div><label for="regLevel">الفرقة / المستوى</label>
+                  <select id="regLevel">
+                    <option value="">اختر...</option>
+                    <option value="level_1">الفرقة الأولى</option>
+                    <option value="level_2">الفرقة الثانية</option>
+                    <option value="level_3">الفرقة الثالثة</option>
+                    <option value="level_4">الفرقة الرابعة</option>
+                    <option value="master">ماجستير</option>
+                    <option value="phd">دكتوراه</option>
+                    <option value="staff">عضو هيئة تدريس / إداري</option>
+                  </select></div>
+                <div><label for="regAcademicYear">العام الدراسي</label><input id="regAcademicYear" type="text" placeholder="2025/2026" dir="ltr" maxlength="64"></div>
+              </div>
+              <div class="form-grid" style="margin-top:12px">
+                <div><label for="regGender">النوع</label>
+                  <select id="regGender"><option value="">اختر...</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+                <div><label for="regDOB">تاريخ الميلاد</label><input id="regDOB" type="date" dir="ltr"></div>
+              </div>
+              <div class="form-grid" style="margin-top:12px">
+                <div><label for="regCity">المدينة</label><input id="regCity" type="text" maxlength="128"></div>
+                <div><label for="regGovernorate">المحافظة</label><input id="regGovernorate" type="text" maxlength="128"></div>
+              </div>
+              <div style="margin-top:12px"><label for="regAddress">العنوان</label><input id="regAddress" type="text" maxlength="512"></div>
+              <div style="margin-top:12px"><label for="regNotes">ملاحظات</label><input id="regNotes" type="text" maxlength="500" placeholder="أي معلومات إضافية"></div>
+            </details>
+
+            <label class="reg-terms" for="regTerms">
+              <input id="regTerms" type="checkbox" required>
+              <span>I agree to the <a href="#" onclick="return false">Terms &amp; Conditions</a> / أوافق على <a href="#" onclick="return false">الشروط والأحكام</a></span>
+            </label>
+
+            <button id="registerBtn" class="primary reg-submit" type="submit"><span>Create Account / إنشاء حساب</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+          <div class="reg-foot">
+            <div>لديك حساب بالفعل؟ <button type="button" class="link-btn inline" id="regToLogin">تسجيل الدخول</button></div>
+            <div>Already have an account? <button type="button" class="link-btn inline" id="regToLogin2">Login</button></div>
+          </div>
+        </div>
+
+        <form id="codeForm" class="hidden">
+          <div>
+            <label for="code">رمز التحقق</label>
+            <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{4,10}" placeholder="000000" required dir="ltr">
+          </div>
+          <div id="devHint" class="hint hidden"></div>
+          <div class="row">
+            <button class="primary" type="submit">تسجيل الدخول</button>
+            <button id="backBtn" class="ghost dark" type="button">رجوع</button>
+          </div>
+        </form>
+
+        <div id="loginError" class="error hidden" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- ============ chat ============ -->
+    <section id="chatView" class="chat-shell hidden">
+      <div class="chat-toolbar">
+        <div class="status">
+          <span class="dot"></span>
+          <span>متصل</span>
+          <span aria-hidden="true">·</span>
+          <span id="engineChip">BGE-M3 · ChromaDB</span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="complianceOpenBtn" class="toolbar-btn hidden" type="button">📊 بيانات الامتثال</button>
+          <button id="newChatBtn" class="toolbar-btn" type="button">＋ محادثة جديدة</button>
+          <button id="uploadOpenBtn" class="toolbar-btn accent hidden" type="button">＋ إضافة ملف</button>
+        </div>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite"></div>
+
+      <form id="askForm" class="composer">
+        <textarea id="question" rows="1" placeholder="اكتب سؤالك هنا… (Enter للإرسال، Shift+Enter لسطر جديد)" maxlength="4000" aria-label="سؤالك"></textarea>
+        <button id="sendBtn" class="primary send" type="submit" aria-label="إرسال">➤</button>
+      </form>
+      <p class="disclaimer">الإجابات مبنية على الوثائق المفهرسة فقط — راجع المصادر قبل الاعتماد الرسمي.</p>
+    </section>
+
+    <!-- ============ compliance ============ -->
+    <section id="complianceView" class="compliance-shell hidden">
+      <div class="chat-toolbar">
+        <div class="status">
+          <span class="dot"></span>
+          <span>بيانات البرامج ومتطلبات الوزارة</span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="backToChatBtn" class="toolbar-btn" type="button">→ العودة للمحادثة</button>
+        </div>
+      </div>
+
+      <div class="compliance-grid">
+        <div class="card compliance-card">
+          <h3>1) البرنامج</h3>
+          <p class="muted">اختر برنامجًا موجودًا، أو أنشئ برنامجًا جديدًا.</p>
+          <label for="programSelect">البرنامج الحالي</label>
+          <select id="programSelect"></select>
+          <div class="grid2 field-gap">
+            <input id="programName" type="text" placeholder="اسم البرنامج" maxlength="200">
+            <input id="programCode" type="text" placeholder="الكود" maxlength="64">
+          </div>
+          <div class="grid2 field-gap">
+            <input id="programDuration" type="number" step="0.5" min="0" max="20" placeholder="مدة الدراسة (سنوات)">
+            <input id="programCredits" type="number" step="1" min="0" max="1000" placeholder="الساعات المعتمدة">
+          </div>
+          <button id="createProgramBtn" class="primary" type="button" style="margin-top:12px">إنشاء برنامج</button>
+          <div id="programStatus" class="upload-status"></div>
+        </div>
+
+        <div class="card compliance-card">
+          <h3>2) استيراد ملف CSV / Excel</h3>
+          <p class="muted">نفس القوالب الموجودة في <code>data/compliance/</code> (عناوين عربية أو إنجليزية).</p>
+          <label for="importKind">نوع البيانات</label>
+          <select id="importKind">
+            <option value="program">بيانات البرنامج</option>
+            <option value="courses">المقررات الدراسية</option>
+            <option value="instructors">أعضاء هيئة التدريس</option>
+            <option value="students">بيانات الطلاب</option>
+          </select>
+          <input id="importFile" class="field-gap" type="file" accept=".csv,.xlsx,.xlsm">
+          <button id="importBtn" class="primary" type="button" style="margin-top:12px">استيراد</button>
+          <div id="importStatus" class="upload-status"></div>
+        </div>
+
+        <div class="card compliance-card compliance-wide">
+          <h3>3) إضافة يدوية</h3>
+          <p class="muted">أضف صفًا واحدًا بسرعة، أو استخدم الاستيراد لملف كامل.</p>
+          <label for="manualKind">النوع</label>
+          <select id="manualKind">
+            <option value="course">مقرر دراسي</option>
+            <option value="instructor">عضو هيئة تدريس</option>
+            <option value="cohort">دفعة طلاب</option>
+          </select>
+
+          <div id="manualCourse" class="manual-fields show">
+            <input id="courseTitle" type="text" placeholder="اسم المقرر *">
+            <input id="courseCode" type="text" placeholder="كود المقرر">
+            <input id="courseCredits" type="number" step="0.5" min="0" placeholder="الساعات المعتمدة">
+            <select id="coursePractical">
+              <option value="false">نظري</option>
+              <option value="true">عملي</option>
+            </select>
+          </div>
+
+          <div id="manualInstructor" class="manual-fields">
+            <input id="instructorName" type="text" placeholder="اسم عضو هيئة التدريس *">
+            <select id="instructorDegree">
+              <option value="phd">دكتوراه</option>
+              <option value="masters">ماجستير</option>
+              <option value="bachelor">بكالوريوس</option>
+              <option value="other">أخرى</option>
+            </select>
+            <select id="instructorFullTime">
+              <option value="true">دوام كامل</option>
+              <option value="false">دوام جزئي</option>
+            </select>
+            <input id="instructorExperience" type="number" step="0.5" min="0" placeholder="سنوات الخبرة">
+            <input id="instructorPublications" type="number" step="1" min="0" placeholder="عدد الأبحاث" class="span2">
+          </div>
+
+          <div id="manualCohort" class="manual-fields">
+            <input id="cohortYear" type="text" placeholder="العام الدراسي * (مثال 2025/2026)">
+            <input id="cohortEnrolled" type="number" step="1" min="0" placeholder="عدد الطلاب">
+            <input id="cohortGraduated" type="number" step="1" min="0" placeholder="عدد المتخرجين">
+            <input id="cohortGpa" type="number" step="0.01" min="0" max="100" placeholder="متوسط المعدل">
+            <input id="cohortPass" type="number" step="0.1" min="0" max="100" placeholder="نسبة النجاح %">
+            <input id="cohortAttendance" type="number" step="0.1" min="0" max="100" placeholder="نسبة الحضور %">
+          </div>
+
+          <button id="addManualBtn" class="primary" type="button" style="margin-top:12px">إضافة الصف</button>
+          <div id="manualStatus" class="upload-status"></div>
+        </div>
+
+        <div class="card compliance-card compliance-wide">
+          <h3>4) فحص متطلبات الوزارة</h3>
+          <p class="muted">لكل متطلب: القيمة الحالية، الحد المطلوب، الحالة، والدليل إن وُجد. البيانات الناقصة لا تُحسب صفرًا.</p>
+          <div class="compliance-actions">
+            <button id="evaluateBtn" class="primary" type="button">تشغيل الفحص</button>
+            <button id="trainBtn" class="ghost dark" type="button">تدريب النموذج التنبؤي</button>
+          </div>
+          <div id="complianceSummary" class="compliance-summary"></div>
+          <div id="complianceTableWrap" class="table-wrap"></div>
+          <div id="modelInfo" class="hint hidden"></div>
+          <div id="evaluateStatus" class="upload-status"></div>
+        </div>
+
+        <div class="card compliance-card compliance-wide">
+          <h3>5) متطلبات الوزارة</h3>
+          <p class="muted">قواعد قابلة للتعديل — ليست وثيقة رسمية. عدّل الحد ثم اضغط حفظ، أو أضف متطلبًا جديدًا.</p>
+          <div id="requirementsList"></div>
+          <div class="grid2 field-gap">
+            <input id="newReqTitle" type="text" placeholder="عنوان المتطلب الجديد" maxlength="200">
+            <select id="newReqMetric"></select>
+          </div>
+          <div class="grid2 field-gap">
+            <select id="newReqOperator">
+              <option value=">=">≥ (لا يقل عن)</option>
+              <option value="<=">≤ (لا يزيد عن)</option>
+              <option value=">">(أكبر من)</option>
+              <option value="<">(أصغر من)</option>
+              <option value="==">= (يساوي)</option>
+              <option value="between">بين حدين</option>
+            </select>
+            <input id="newReqThreshold" type="number" step="any" placeholder="الحد / الحد الأدنى">
+          </div>
+          <input id="newReqThresholdMax" class="field-gap" type="number" step="any" placeholder="الحد الأعلى (لخيار «بين» فقط)">
+          <button id="addReqBtn" class="ghost dark" type="button" style="margin-top:10px">إضافة متطلب</button>
+          <div id="reqStatus" class="upload-status"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="uploadTitle">إضافة مستند (PDF أو Word)</h3>
+      <button id="closeUploadBtn" class="icon-btn" type="button" aria-label="إغلاق">✕</button>
+    </div>
+    <p class="muted">ارفع مادة دراسية أو لائحة أو تقريرًا. سيُحلَّل الملف ويُفهرَس، ثم يمكنك السؤال عنه في الشات.</p>
+    <form id="uploadForm">
+      <label class="dropzone" id="dropZone" for="fileInput">
+        <span id="dropText">📄 اسحب ملف PDF أو Word هنا أو اضغط للاختيار</span>
+        <small>PDF أو Word (.docx) · حتى 50 ميجابايت</small>
+        <input id="fileInput" type="file" multiple accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      </label>
+      <div class="grid2">
+        <div>
+          <label for="docTitle">العنوان (اختياري)</label>
+          <input id="docTitle" type="text" placeholder="مثال: وصف مقرر CS101" maxlength="200">
+        </div>
+        <div>
+          <label for="docType">نوع المستند</label>
+          <select id="docType">
+            <option value="course_specification" selected>وصف مقرر</option>
+            <option value="course_report">تقرير مقرر</option>
+            <option value="program_specification">وصف برنامج</option>
+            <option value="regulation">لائحة / تنظيم</option>
+            <option value="quality_standard">معيار جودة</option>
+            <option value="survey">استبيان</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="accessLevel">مستوى الوصول</label>
+          <select id="accessLevel">
+            <option value="public" selected>عام — للجميع</option>
+            <option value="faculty">الكلية</option>
+            <option value="department">القسم</option>
+            <option value="quality">الجودة</option>
+            <option value="restricted">مقيّد — للإدارة فقط</option>
+          </select>
+        </div>
+        <div>
+          <label for="docYear">السنة (اختياري)</label>
+          <input id="docYear" type="number" min="1900" max="2100" placeholder="2026">
+        </div>
+      </div>
+      <div id="uploadStatus" class="upload-status"></div>
+      <button id="uploadSubmitBtn" class="primary" type="submit">رفع وفهرسة</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORE = "suqa_session";
+  const state = {
+    token: "",
+    refresh: "",
+    user: null,
+    conversationId: null,
+    programId: null,
+    asking: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const messages = $("messages");
+  const question = $("question");
+  const askForm = $("askForm");
+  const sendBtn = $("sendBtn");
+
+  const WELCOME_HTML = `
+    <div class="welcome">
+      <div class="welcome-icon">🎓</div>
+      <h2>أهلاً بك</h2>
+      <p>اسأل عن اللوائح، متطلبات التخرج، الحضور، أو معايير الجودة. سأجيب من الوثائق المتاحة وأذكر المصدر ورقم الصفحة.</p>
+      <div class="suggestions">
+        <button class="suggestion" type="button" data-q="كم ساعة معتمدة مطلوبة للتخرج؟">كم ساعة معتمدة مطلوبة للتخرج؟</button>
+        <button class="suggestion" type="button" data-q="ما نسبة الحضور المطلوبة للامتحان النهائي؟">ما نسبة الحضور المطلوبة للامتحان؟</button>
+        <button class="suggestion" type="button" data-q="What is the minimum graduation requirement in credit hours?">Minimum graduation requirement</button>
+        <button class="suggestion" type="button" data-q="What evidence is required for each quality requirement?">Quality evidence requirements</button>
+      </div>
+    </div>`;
+
+  /* ---------------- helpers ---------------- */
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  function detailText(detail, fallback) {
+    if (Array.isArray(detail)) {
+      const parts = detail.map((d) => d && (d.msg || d.message)).filter(Boolean);
+      if (parts.length) return parts.join("، ");
+    }
+    if (typeof detail === "string" && detail.trim()) return detail;
+    return fallback;
+  }
+
+  let toastTimer = null;
+  function toast(text) {
+    const el = $("toast");
+    el.textContent = text;
+    el.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
+  }
+
+  function saveSession() {
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify({ token: state.token, refresh: state.refresh }));
+    } catch (_) { /* private mode */ }
+  }
+
+  function loadSession() {
+    try {
+      const raw = sessionStorage.getItem(STORE);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      state.token = data.token || "";
+      state.refresh = data.refresh || "";
+    } catch (_) { /* ignore */ }
+  }
+
+  function clearSession() {
+    state.token = state.refresh = "";
+    state.user = null;
+    state.conversationId = null;
+    try { sessionStorage.removeItem(STORE); } catch (_) { /* ignore */ }
+  }
+
+  async function refreshAccessToken() {
+    if (!state.refresh) return false;
+    const res = await fetch("/auth/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: state.refresh }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    state.token = data.access_token;
+    state.refresh = data.refresh_token;
+    saveSession();
+    return true;
+  }
+
+  async function api(path, options = {}) {
+    const opts = Object.assign({ method: "GET" }, options);
+    const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+    if (opts.auth !== false && state.token) headers.Authorization = "Bearer " + state.token;
+
+    const doFetch = () => fetch(path, {
+      method: opts.method,
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+
+    let res = await doFetch();
+    if (res.status === 401 && opts.auth !== false && state.refresh) {
+      if (await refreshAccessToken()) {
+        headers.Authorization = "Bearer " + state.token;
+        res = await doFetch();
+      }
+    }
+
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* empty body */ }
+    if (!res.ok) {
+      if (res.status === 401 && opts.auth !== false) {
+        clearSession();
+        showLogin();
+      }
+      throw new Error(detailText(data && data.detail, "حدث خطأ (" + res.status + ")"));
+    }
+    return data;
+  }
+
+  /* ---------------- views ---------------- */
+  function showLogin() {
+    $("chatView").classList.add("hidden");
+    $("complianceView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+    $("userArea").classList.add("hidden");
+    $("uploadOpenBtn").classList.add("hidden");
+    $("complianceOpenBtn").classList.add("hidden");
+    $("loginError").classList.add("hidden");
+    $("codeForm").classList.add("hidden");
+    $("emailForm").classList.remove("hidden");
+    const email = $("email");
+    if (email) setTimeout(() => email.focus(), 30);
+  }
+
+  function roleLabel(role) {
+    return ({ student: "طالب", instructor: "عضو هيئة تدريس", quality: "جودة", admin: "مدير النظام" })[role] || role || "";
+  }
+
+  async function showChat() {
+    $("loginView").classList.add("hidden");
+    $("complianceView").classList.add("hidden");
+    $("chatView").classList.remove("hidden");
+    $("userArea").classList.remove("hidden");
+
+    try {
+      const me = await api("/auth/me");
+      state.user = me;
+      $("userChip").innerHTML =
+        '<span>' + esc(me.name || me.email) + '</span>' +
+        '<span class="role">' + esc(roleLabel(me.role)) + '</span>';
+      $("uploadOpenBtn").classList.toggle("hidden", !CAN_UPLOAD[me.role]);
+      $("complianceOpenBtn").classList.toggle("hidden", !CAN_QUALITY[me.role]);
+    } catch (_) {
+      state.user = null;
+      $("userChip").textContent = "مستخدم";
+      $("uploadOpenBtn").classList.add("hidden");
+      $("complianceOpenBtn").classList.add("hidden");
+    }
+
+    try {
+      const health = await api("/health", { auth: false });
+      $("engineChip").textContent = (health.embeddings || "BGE-M3") + " · " + (health.vector_store || "ChromaDB");
+    } catch (_) { /* keep default */ }
+
+    resetChat();
+    setTimeout(() => question.focus(), 60);
+  }
+
+  function resetChat() {
+    state.conversationId = null;
+    messages.innerHTML = WELCOME_HTML;
+    messages.scrollTop = 0;
+    question.value = "";
+    autoResize();
+  }
+
+  /* ---------------- compliance view ---------------- */
+  const METRIC_LABELS = {
+    duration_years: "مدة الدراسة (سنوات)",
+    total_credit_hours: "الساعات المعتمدة",
+    phd_ratio: "نسبة حملة الدكتوراه %",
+    student_faculty_ratio: "طلاب لكل عضو هيئة تدريس",
+    pass_rate: "نسبة النجاح %",
+    avg_gpa: "متوسط المعدل التراكمي",
+    attendance_rate: "نسبة الحضور %",
+    practical_ratio: "نسبة الساعات العملية %",
+    graduation_rate: "نسبة التخرج %",
+    courses_count: "عدد المقررات",
+    full_time_ratio: "نسبة الدوام الكامل %",
+    avg_experience_years: "متوسط سنوات الخبرة",
+    publications_per_instructor: "متوسط الأبحاث لكل عضو",
+  };
+  let reqCache = [];
+
+  function metricOptions(selected) {
+    return Object.keys(METRIC_LABELS).map((key) =>
+      '<option value="' + key + '"' + (key === selected ? " selected" : "") + ">" + esc(METRIC_LABELS[key]) + "</option>"
+    ).join("");
+  }
+
+  function complianceMsg(id, kind, text) {
+    const box = $(id);
+    box.classList.remove("busy", "ok", "error", "show");
+    if (!text) return;
+    box.classList.add("show");
+    if (kind) box.classList.add(kind);
+    box.textContent = text;
+  }
+
+  function statusText(status) {
+    return ({ met: "مستوفٍ", not_met: "غير مستوفٍ", insufficient_data: "بيانات غير كافية" })[status] || status;
+  }
+
+  function fmtValue(value, unit) {
+    if (value === null || value === undefined || value === "") return "—";
+    const num = Number(value);
+    const text = Number.isFinite(num) ? String(Math.round(num * 100) / 100) : String(value);
+    return unit ? text + " " + unit : text;
+  }
+
+  function ruleText(req) {
+    if (req.operator === "between" && req.threshold_max !== null && req.threshold_max !== undefined) {
+      return req.threshold + " – " + req.threshold_max + " " + (req.unit || "");
+    }
+    const op = ({ "<=": "≤", ">=": "≥", "==": "=", "<": "<", ">": ">" })[req.operator] || req.operator;
+    return op + " " + req.threshold + " " + (req.unit || "");
+  }
+
+  async function apiForm(path, formData) {
+    const doFetch = () => fetch(path, {
+      method: "POST",
+      headers: state.token ? { Authorization: "Bearer " + state.token } : {},
+      body: formData,
+    });
+    let res = await doFetch();
+    if (res.status === 401 && state.refresh) {
+      if (await refreshAccessToken()) res = await doFetch();
+    }
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* empty body */ }
+    if (!res.ok) {
+      if (res.status === 401) { clearSession(); showLogin(); }
+      throw new Error(detailText(data && data.detail, "حدث خطأ (" + res.status + ")"));
+    }
+    return data;
+  }
+
+  async function showCompliance() {
+    if (!CAN_QUALITY[state.user && state.user.role]) return;
+    $("chatView").classList.add("hidden");
+    $("loginView").classList.add("hidden");
+    $("complianceView").classList.remove("hidden");
+    $("userArea").classList.remove("hidden");
+    $("newReqMetric").innerHTML = metricOptions("duration_years");
+    await Promise.all([loadPrograms(), loadRequirements()]);
+  }
+
+  function backToChat() {
+    $("complianceView").classList.add("hidden");
+    $("chatView").classList.remove("hidden");
+    setTimeout(() => question.focus(), 60);
+  }
+
+  async function loadPrograms(selectId) {
+    const select = $("programSelect");
+    try {
+      const programs = await api("/programs");
+      if (!programs.length) {
+        select.innerHTML = '<option value="">— لا يوجد برنامج —</option>';
+        state.programId = null;
+        return;
+      }
+      select.innerHTML = programs.map((p) =>
+        '<option value="' + p.id + '">' + esc(p.name) + (p.code ? " (" + esc(p.code) + ")" : "") + "</option>"
+      ).join("");
+      const target = selectId || state.programId || programs[0].id;
+      state.programId = programs.some((p) => p.id === target) ? target : programs[0].id;
+      select.value = String(state.programId);
+      if (selectId) await evaluate();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  async function createProgram() {
+    const name = $("programName").value.trim();
+    if (!name) { complianceMsg("programStatus", "error", "اكتب اسم البرنامج أولًا."); return; }
+    complianceMsg("programStatus", "busy", "جارٍ إنشاء البرنامج…");
+    try {
+      const program = await api("/programs", {
+        method: "POST",
+        body: {
+          name,
+          code: $("programCode").value.trim() || null,
+          duration_years: Number($("programDuration").value) || 0,
+          total_credit_hours: Number($("programCredits").value) || 0,
+        },
+      });
+      complianceMsg("programStatus", "ok", "تم إنشاء البرنامج #" + program.id + ".");
+      $("programName").value = $("programCode").value = $("programDuration").value = $("programCredits").value = "";
+      await loadPrograms(program.id);
+    } catch (err) {
+      complianceMsg("programStatus", "error", err.message);
+    }
+  }
+
+  async function importProgramData() {
+    const file = $("importFile").files && $("importFile").files[0];
+    if (!file) { complianceMsg("importStatus", "error", "اختر ملف CSV أو Excel."); return; }
+    const kind = $("importKind").value;
+    if (kind !== "program" && !state.programId) {
+      complianceMsg("importStatus", "error", "اختر/أنشئ برنامجًا أولًا.");
+      return;
+    }
+    const fd = new FormData();
+    fd.append("file", file, file.name);
+    fd.append("kind", kind);
+    if (kind !== "program" && state.programId) fd.append("program_id", String(state.programId));
+    complianceMsg("importStatus", "busy", "جارٍ الاستيراد…");
+    try {
+      const report = await apiForm("/programs/import", fd);
+      complianceMsg("importStatus", "ok",
+        "تم: أُنشئ " + report.created + " · حُدّث " + report.updated + " · تُخطّي " + report.skipped + ".");
+      $("importFile").value = "";
+      if (kind === "program") await loadPrograms();
+      else await evaluate();
+    } catch (err) {
+      complianceMsg("importStatus", "error", err.message);
+    }
+  }
+
+  async function addManualRow() {
+    if (!state.programId) { complianceMsg("manualStatus", "error", "اختر/أنشئ برنامجًا أولًا."); return; }
+    const kind = $("manualKind").value;
+    complianceMsg("manualStatus", "busy", "جارٍ الإضافة…");
+    try {
+      if (kind === "course") {
+        const title = $("courseTitle").value.trim();
+        if (!title) throw new Error("اسم المقرر مطلوب.");
+        await api("/programs/" + state.programId + "/courses", {
+          method: "POST",
+          body: {
+            title,
+            code: $("courseCode").value.trim() || null,
+            credit_hours: Number($("courseCredits").value) || 0,
+            is_practical: $("coursePractical").value === "true",
+          },
+        });
+        $("courseTitle").value = $("courseCode").value = $("courseCredits").value = "";
+      } else if (kind === "instructor") {
+        const name = $("instructorName").value.trim();
+        if (!name) throw new Error("اسم عضو هيئة التدريس مطلوب.");
+        await api("/programs/" + state.programId + "/instructors", {
+          method: "POST",
+          body: {
+            name,
+            degree: $("instructorDegree").value,
+            is_full_time: $("instructorFullTime").value === "true",
+            years_experience: Number($("instructorExperience").value) || 0,
+            publications: Number($("instructorPublications").value) || 0,
+          },
+        });
+        $("instructorName").value = $("instructorExperience").value = $("instructorPublications").value = "";
+      } else {
+        const year = $("cohortYear").value.trim();
+        if (!year) throw new Error("العام الدراسي مطلوب.");
+        const optionalNumber = (id) => ($(id).value === "" ? null : Number($(id).value));
+        await api("/programs/" + state.programId + "/cohorts", {
+          method: "POST",
+          body: {
+            academic_year: year,
+            enrolled: Number($("cohortEnrolled").value) || 0,
+            graduated: Number($("cohortGraduated").value) || 0,
+            gpa_avg: optionalNumber("cohortGpa"),
+            pass_rate: optionalNumber("cohortPass"),
+            attendance_rate: optionalNumber("cohortAttendance"),
+          },
+        });
+        $("cohortYear").value = $("cohortEnrolled").value = $("cohortGraduated").value = "";
+        $("cohortGpa").value = $("cohortPass").value = $("cohortAttendance").value = "";
+      }
+      complianceMsg("manualStatus", "ok", "أُضيف الصف بنجاح.");
+      await evaluate();
+    } catch (err) {
+      complianceMsg("manualStatus", "error", err.message);
+    }
+  }
+
+  async function evaluate() {
+    if (!state.programId) { complianceMsg("evaluateStatus", "error", "اختر/أنشئ برنامجًا أولًا."); return; }
+    complianceMsg("evaluateStatus", "busy", "جارٍ فحص المتطلبات…");
+    try {
+      const data = await api("/programs/" + state.programId + "/compliance");
+      renderEvaluation(data);
+      complianceMsg("evaluateStatus", "ok", "اكتمل الفحص — " + new Date().toLocaleTimeString("ar-EG"));
+    } catch (err) {
+      complianceMsg("evaluateStatus", "error", err.message);
+    }
+  }
+
+  function renderEvaluation(data) {
+    const counts = data.counts || {};
+    const probability = data.model_probability;
+    $("complianceSummary").innerHTML =
+      '<div class="stat">البرنامج<b>' + esc(data.program.name) + "</b></div>" +
+      '<div class="stat">مستوفٍ<b>' + (counts.met || 0) + "</b></div>" +
+      '<div class="stat">غير مستوفٍ<b>' + (counts.not_met || 0) + "</b></div>" +
+      '<div class="stat">بيانات غير كافية<b>' + (counts.insufficient_data || 0) + "</b></div>" +
+      '<div class="stat">النسبة<b>' + Number(data.score || 0).toFixed(1) + "%</b></div>" +
+      (probability === null || probability === undefined
+        ? ""
+        : '<div class="stat">احتمالية النموذج<b>' + (probability * 100).toFixed(1) + "%</b></div>");
+
+    const rows = (data.requirements || []).map((req) => {
+      const evidence = req.source_title
+        ? esc(req.source_title) + (req.page_number ? " — ص " + req.page_number : "")
+        : "—";
+      return "<tr>" +
+        "<td>" + esc(req.title) + "<br><small>" + esc(METRIC_LABELS[req.metric] || req.metric) + "</small></td>" +
+        "<td>" + esc(fmtValue(req.value, req.unit)) + "</td>" +
+        "<td>" + esc(ruleText(req)) + "</td>" +
+        '<td><span class="pill ' + esc(req.status) + '">' + esc(statusText(req.status)) + "</span></td>" +
+        "<td>" + evidence + "</td>" +
+        "</tr>";
+    }).join("");
+    $("complianceTableWrap").innerHTML =
+      '<table class="compliance-table"><thead><tr>' +
+      "<th>المتطلب</th><th>القيمة الحالية</th><th>المطلوب</th><th>الحالة</th><th>الدليل</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table>";
+
+    const model = data.model || {};
+    const box = $("modelInfo");
+    box.classList.remove("hidden");
+    if (model.available) {
+      box.innerHTML = "النموذج التنبؤي: <b>متاح</b> · المصدر: " + esc(model.source || "—") +
+        (model.samples ? " · عينات: " + esc(model.samples) : "") +
+        (model.accuracy !== null && model.accuracy !== undefined
+          ? " · دقة: " + (Number(model.accuracy) * 100).toFixed(1) + "%"
+          : "") +
+        "<br>الاحتمالية <b>استشارية فقط</b>؛ الحكم النهائي هو نتيجة القواعد.";
+    } else {
+      box.innerHTML = "لا يوجد نموذج تنبؤي بعد. اضغط «تدريب النموذج التنبؤي» لإنشاء نموذج استشاري.";
+    }
+  }
+
+  async function loadRequirements() {
+    try {
+      reqCache = await api("/compliance/requirements");
+      renderRequirements();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  function renderRequirements() {
+    const wrap = $("requirementsList");
+    if (!reqCache.length) {
+      wrap.innerHTML = '<p class="muted">لا توجد متطلبات بعد.</p>';
+      return;
+    }
+    wrap.innerHTML = reqCache.map((req) => {
+      const ops = [
+        ["&gt;=", ">="], ["&lt;=", "<="], ["&gt;", ">"], ["&lt;", "<"], ["==", "=="], ["between", "between"],
+      ].map(([label, value]) =>
+        '<option value="' + esc(value) + '"' + (req.operator === value ? " selected" : "") + ">" + label + "</option>"
+      ).join("");
+      return '<div class="req-row" data-req="' + req.id + '">' +
+        '<div class="req-title">' + esc(req.code ? req.code + " — " : "") + esc(req.title) +
+          '<br><small style="color:#94a3b8">' + esc(METRIC_LABELS[req.metric] || req.metric) + "</small></div>" +
+        '<select data-field="operator">' + ops + "</select>" +
+        '<input data-field="threshold" type="number" step="any" value="' + esc(req.threshold) + '">' +
+        '<span class="req-unit">' + esc(req.unit || "") + "</span>" +
+        '<button class="req-save" type="button" data-save="' + req.id + '">حفظ</button>' +
+        "</div>";
+    }).join("");
+  }
+
+  async function saveRequirement(id) {
+    const row = document.querySelector('[data-req="' + id + '"]');
+    if (!row) return;
+    const operator = row.querySelector('[data-field="operator"]').value;
+    const threshold = Number(row.querySelector('[data-field="threshold"]').value);
+    try {
+      await api("/compliance/requirements/" + id, {
+        method: "PATCH",
+        body: { operator, threshold },
+      });
+      complianceMsg("reqStatus", "ok", "تم حفظ المتطلب.");
+      await loadRequirements();
+      if (state.programId) await evaluate();
+    } catch (err) {
+      complianceMsg("reqStatus", "error", err.message);
+    }
+  }
+
+  async function addRequirement() {
+    const title = $("newReqTitle").value.trim();
+    if (!title) { complianceMsg("reqStatus", "error", "اكتب عنوان المتطلب."); return; }
+    const metric = $("newReqMetric").value;
+    const operator = $("newReqOperator").value;
+    const threshold = Number($("newReqThreshold").value);
+    if (!Number.isFinite(threshold)) { complianceMsg("reqStatus", "error", "اكتب حدًا رقميًا."); return; }
+    const body = { title, metric, operator, threshold };
+    if (operator === "between") {
+      const max = Number($("newReqThresholdMax").value);
+      if (!Number.isFinite(max)) { complianceMsg("reqStatus", "error", "اكتب الحد الأعلى."); return; }
+      body.threshold_max = max;
+    }
+    try {
+      await api("/compliance/requirements", { method: "POST", body });
+      complianceMsg("reqStatus", "ok", "أُضيف المتطلب.");
+      $("newReqTitle").value = $("newReqThreshold").value = $("newReqThresholdMax").value = "";
+      await loadRequirements();
+      if (state.programId) await evaluate();
+    } catch (err) {
+      complianceMsg("reqStatus", "error", err.message);
+    }
+  }
+
+  async function trainModel() {
+    if (!state.programId) { complianceMsg("evaluateStatus", "error", "اختر/أنشئ برنامجًا أولًا."); return; }
+    complianceMsg("evaluateStatus", "busy", "جارٍ تدريب النموذج التنبؤي…");
+    try {
+      const fd = new FormData();
+      fd.append("samples", "4000");
+      const data = await apiForm("/compliance/model/train", fd);
+      const meta = data.metadata || {};
+      const accuracy = meta.accuracy === null || meta.accuracy === undefined
+        ? ""
+        : " · دقة " + (Number(meta.accuracy) * 100).toFixed(1) + "%";
+      complianceMsg("evaluateStatus", "ok", "تم تدريب النموذج على " + (meta.samples || "—") + " عينة" + accuracy + ".");
+      await evaluate();
+    } catch (err) {
+      complianceMsg("evaluateStatus", "error", err.message);
+    }
+  }
+
+  function syncManualFields() {
+    const kind = $("manualKind").value;
+    $("manualCourse").classList.toggle("show", kind === "course");
+    $("manualInstructor").classList.toggle("show", kind === "instructor");
+    $("manualCohort").classList.toggle("show", kind === "cohort");
+  }
+
+  $("complianceOpenBtn").addEventListener("click", showCompliance);
+  $("backToChatBtn").addEventListener("click", backToChat);
+  $("programSelect").addEventListener("change", async (event) => {
+    state.programId = Number(event.target.value) || null;
+    if (state.programId) await evaluate();
+  });
+  $("createProgramBtn").addEventListener("click", createProgram);
+  $("importBtn").addEventListener("click", importProgramData);
+  $("manualKind").addEventListener("change", syncManualFields);
+  $("addManualBtn").addEventListener("click", addManualRow);
+  $("evaluateBtn").addEventListener("click", evaluate);
+  $("trainBtn").addEventListener("click", trainModel);
+  $("addReqBtn").addEventListener("click", addRequirement);
+  $("requirementsList").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-save]");
+    if (btn) saveRequirement(Number(btn.getAttribute("data-save")));
+  });
+
+  /* ---------------- login flow ---------------- */
+  let authMode = "login"; // login | register
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    $("tabLogin").classList.toggle("active", mode === "login");
+    $("tabRegister").classList.toggle("active", mode === "register");
+    $("tabLogin").setAttribute("aria-selected", mode === "login" ? "true" : "false");
+    $("tabRegister").setAttribute("aria-selected", mode === "register" ? "true" : "false");
+    $("loginPane").classList.toggle("hidden", mode !== "login");
+    $("registerPane").classList.toggle("hidden", mode !== "register");
+    $("codeForm").classList.add("hidden");
+    $("loginError").classList.add("hidden");
+    $("devHint").classList.add("hidden");
+  }
+
+  $("tabLogin").addEventListener("click", () => setAuthMode("login"));
+  $("tabRegister").addEventListener("click", () => setAuthMode("register"));
+
+  $("showDemoBtn").addEventListener("click", () => {
+    const grid = $("rolePicker");
+    grid.classList.toggle("hidden");
+    $("showDemoBtn").textContent = grid.classList.contains("hidden")
+      ? "عرض الأدوار التجريبية (Student / Doctor / TA / Quality)"
+      : "إخفاء الأدوار التجريبية";
+  });
+
+  const SEND_ARROW = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  async function demoLogin(key, label) {
+    $("loginError").classList.add("hidden");
+    try {
+      const data = await api("/auth/demo-login", {
+        method: "POST",
+        auth: false,
+        body: { key: key },
+      });
+      state.token = data.access_token;
+      state.refresh = data.refresh_token;
+      saveSession();
+      await showChat();
+    } catch (err) {
+      showLoginError((label ? (label + ": ") : "") + err.message);
+    }
+  }
+
+  document.querySelectorAll("[data-demo-key]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const key = btn.getAttribute("data-demo-key");
+      const label = btn.querySelector(".rname")?.textContent?.trim() || key;
+      document.querySelectorAll("[data-demo-key]").forEach((b) => b.disabled = true);
+      btn.style.opacity = "0.7";
+      try {
+        await demoLogin(key, label);
+      } finally {
+        document.querySelectorAll("[data-demo-key]").forEach((b) => { b.disabled = false; b.style.opacity = ""; });
+      }
+    });
+  });
+
+  $("emailForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = $("email").value.trim();
+    const btn = $("sendCodeBtn");
+    $("loginError").classList.add("hidden");
+    btn.disabled = true;
+    btn.innerHTML = "<span>جارٍ الإرسال...</span>";
+    try {
+      const data = await api("/auth/request-code", {
+        method: "POST",
+        auth: false,
+        body: { email: email },
+      });
+      $("loginPane").classList.add("hidden");
+      $("registerPane").classList.add("hidden");
+      $("codeForm").classList.remove("hidden");
+      const hint = $("devHint");
+      if (data && data.debug_code) {
+        $("code").value = data.debug_code;
+        hint.innerHTML = "وضع التطوير: تم ملء رمز التحقق تلقائيًا · <code>" + esc(data.debug_code) + "</code>";
+        hint.classList.remove("hidden");
+      } else {
+        hint.textContent = "تم إرسال رمز الدخول. تحقق من بريدك الإلكتروني.";
+        hint.classList.remove("hidden");
+      }
+      setTimeout(() => $("code").focus(), 40);
+    } catch (err) {
+      showLoginError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "<span>Send Code / إرسال رمز الدخول</span>" + SEND_ARROW;
+    }
+  });
+
+  function syncRegisterRoleFields() {
+    const role = (document.querySelector('input[name="regRole"]:checked') || {}).value || 'student';
+    const isStudent = role === 'student';
+    const studentWrap = $("studentIdWrap");
+    const employeeWrap = $("employeeIdWrap");
+    if (studentWrap) studentWrap.classList.toggle('hidden', !isStudent);
+    if (employeeWrap) employeeWrap.classList.toggle('hidden', isStudent);
+  }
+  document.querySelectorAll('input[name="regRole"]').forEach(r => r.addEventListener('change', syncRegisterRoleFields));
+  syncRegisterRoleFields();
+  [["regToLogin","login"],["regToLogin2","login"],["loginToReg","register"],["loginToReg2","register"]].forEach(([id,m]) => { const el = $(id); if (el) el.addEventListener("click", () => setAuthMode(m)); });
+
+  $("registerForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = $("regName").value.trim();
+    const email = $("regEmail").value.trim();
+    const role = (document.querySelector('input[name="regRole"]:checked') || {}).value || "student";
+    const btn = $("registerBtn");
+    $("loginError").classList.add("hidden");
+    btn.disabled = true;
+    btn.textContent = "جارٍ إنشاء الحساب...";
+    try {
+      const data = await api("/auth/register", {
+        method: "POST",
+        auth: false,
+        body: {
+          email: email,
+          name: name,
+          role: role,
+          full_name_ar: $("regNameAr").value.trim() || null,
+          phone: $("regPhone").value.trim() || null,
+          gender: $("regGender").value || null,
+          date_of_birth: $("regDOB").value || null,
+          national_id: $("regNationalId").value.trim() || null,
+          student_id: $("regStudentId").value.trim() || null,
+          employee_id: $("regEmployeeId").value.trim() || null,
+          faculty_name: $("regFaculty").value.trim() || null,
+          department_name: $("regDepartment").value.trim() || null,
+          academic_year: $("regAcademicYear").value.trim() || null,
+          level: $("regLevel").value || null,
+          section: null,
+          address: $("regAddress").value.trim() || null,
+          city: $("regCity").value.trim() || null,
+          governorate: $("regGovernorate").value.trim() || null,
+          notes: $("regNotes").value.trim() || null
+        },
+      });
+      $("email").value = email;
+      $("loginPane").classList.add("hidden");
+      $("registerPane").classList.add("hidden");
+      $("codeForm").classList.remove("hidden");
+      const hint = $("devHint");
+      if (data && data.debug_code) {
+        $("code").value = data.debug_code;
+        hint.innerHTML = "تم إنشاء الحساب بنجاح. رمز الدخول (وضع التطوير): <code>" + esc(data.debug_code) + "</code>";
+        hint.classList.remove("hidden");
+      } else {
+        hint.textContent = "تم إنشاء الحساب بنجاح. تم إرسال رمز الدخول إلى بريدك.";
+        hint.classList.remove("hidden");
+      }
+      setTimeout(() => $("code").focus(), 40);
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : "تعذّر إنشاء الحساب.";
+      if (msg.toLowerCase().includes("already exists") || msg.includes("موجود")) {
+        showLoginError("هذا البريد مسجّل بالفعل. يمكنك تسجيل الدخول.");
+        $("email").value = email;
+        setAuthMode("login");
+      } else {
+        showLoginError(msg);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = "<span>Create Account / إنشاء حساب</span>";
+    }
+  });
+
+  $("codeForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = $("email").value.trim();
+    const code = $("code").value.trim();
+    const btn = event.submitter || event.target.querySelector('button[type="submit"]');
+    $("loginError").classList.add("hidden");
+    if (btn) { btn.disabled = true; btn.textContent = "جارٍ التحقق..."; }
+    try {
+      const data = await api("/auth/verify", {
+        method: "POST",
+        auth: false,
+        body: { email: email, code: code },
+      });
+      state.token = data.access_token;
+      state.refresh = data.refresh_token;
+      saveSession();
+      await showChat();
+    } catch (err) {
+      showLoginError(err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
+    }
+  });
+
+  $("backBtn").addEventListener("click", () => {
+    $("codeForm").classList.add("hidden");
+    $("devHint").classList.add("hidden");
+    $("loginError").classList.add("hidden");
+    $("code").value = "";
+    setAuthMode(authMode || "login");
+  });
+
+  function showLoginError(text) {
+    const el = $("loginError");
+    el.textContent = text;
+    el.classList.remove("hidden");
+  }
+
+  /* ---------------- chat flow ---------------- */
+  messages.addEventListener("click", (event) => {
+    const btn = event.target.closest(".suggestion");
+    if (btn) ask(btn.dataset.q || "");
+  });
+
+  askForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    ask(question.value);
+  });
+
+  question.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      askForm.requestSubmit();
+    }
+  });
+
+  question.addEventListener("input", autoResize);
+
+  function autoResize() {
+    question.style.height = "auto";
+    question.style.height = Math.min(question.scrollHeight, 160) + "px";
+  }
+
+  function scrollDown() {
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function nowLabel() {
+    try {
+      return new Intl.DateTimeFormat("ar", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+    } catch (_) { return ""; }
+  }
+
+  function appendUser(text) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg user";
+    wrap.innerHTML =
+      '<div class="avatar">👤</div>' +
+      '<div class="bubble-wrap">' +
+        '<div class="bubble">' + esc(text).replace(/\n/g, "<br>") + "</div>" +
+        '<div class="msg-meta"><span>أنت</span><span>' + nowLabel() + "</span></div>" +
+      "</div>";
+    messages.appendChild(wrap);
+    scrollDown();
+  }
+
+  function appendTyping() {
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot";
+    wrap.innerHTML =
+      '<div class="avatar">🎓</div>' +
+      '<div class="bubble-wrap"><div class="bubble typing"><i></i><i></i><i></i></div></div>';
+    messages.appendChild(wrap);
+    scrollDown();
+    return wrap;
+  }
+
+  function formatAnswer(text) {
+    return esc(text)
+      .replace(/[\[【]\s*(\d+)\s*[\]】]/g, '<span class="cite">$1</span>')
+      .replace(/\n/g, "<br>");
+  }
+
+  function renderSources(sources) {
+    if (!Array.isArray(sources) || !sources.length) return "";
+    const cards = sources.map((s) => {
+      return (
+        '<div class="source' + (s.cited ? " cited" : "") + '">' +
+          '<div class="source-head">' +
+            '<span class="source-idx">[' + esc(s.index) + "]</span>" +
+            '<span class="source-title">' + esc(s.document_title) + "</span>" +
+            '<span class="source-page">صفحة ' + esc(s.page_number) + "</span>" +
+            (s.cited ? '<span class="badge">مُستشهد</span>' : "") +
+          "</div>" +
+          "<details><summary>عرض المقتطف</summary><p>" + esc(s.snippet) + "</p></details>" +
+        "</div>"
+      );
+    }).join("");
+    return '<div class="sources"><div class="sources-title">المصادر</div>' + cards + "</div>";
+  }
+
+  function appendAnswer(data) {
+    const insufficient = !!data.not_enough_information;
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot";
+    const meta = [];
+    if (data.llm) meta.push(esc(data.llm));
+    if (typeof data.retrieved === "number") meta.push("مصادر مُسترجعة: " + data.retrieved);
+    meta.push(nowLabel());
+    const warning = data.warning
+      ? '<div class="bubble insufficient" style="margin-top:6px">⚠️ ' + esc(data.warning) + "</div>"
+      : "";
+
+    wrap.innerHTML =
+      '<div class="avatar">🎓</div>' +
+      '<div class="bubble-wrap">' +
+        '<div class="bubble' + (insufficient ? " insufficient" : "") + '">' + formatAnswer(data.answer) + "</div>" +
+        warning +
+        '<div class="msg-meta">' + meta.map((m) => "<span>" + m + "</span>").join("") + "</div>" +
+        renderSources(data.sources) +
+      "</div>";
+    messages.appendChild(wrap);
+    scrollDown();
+  }
+
+  function appendError(text) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot";
+    wrap.innerHTML =
+      '<div class="avatar">⚠️</div>' +
+      '<div class="bubble-wrap"><div class="bubble insufficient">تعذّر الحصول على إجابة: ' + esc(text) + "</div></div>";
+    messages.appendChild(wrap);
+    scrollDown();
+  }
+
+  async function ask(raw) {
+    const text = String(raw || "").trim();
+    if (!text || state.asking) return;
+
+    const welcome = messages.querySelector(".welcome");
+    if (welcome) welcome.remove();
+
+    appendUser(text);
+    question.value = "";
+    autoResize();
+
+    const typing = appendTyping();
+    state.asking = true;
+    sendBtn.disabled = true;
+
+    try {
+      const data = await api("/chat/ask", {
+        method: "POST",
+        body: {
+          question: text,
+          conversation_id: state.conversationId,
+          top_k: 5,
+        },
+      });
+      if (data && data.conversation_id) state.conversationId = data.conversation_id;
+      typing.remove();
+      appendAnswer(data);
+    } catch (err) {
+      typing.remove();
+      appendError(err.message);
+    } finally {
+      state.asking = false;
+      sendBtn.disabled = false;
+      question.focus();
+    }
+  }
+
+  $("newChatBtn").addEventListener("click", () => {
+    resetChat();
+    question.focus();
+  });
+
+  /* ---------------- document upload ---------------- */
+  const CAN_UPLOAD = { admin: true, quality: true, instructor: true, teaching_assistant: true, student: true };
+  const CAN_QUALITY = { admin: true, quality: true };
+  const uploadModal = $("uploadModal");
+  const uploadForm = $("uploadForm");
+  const fileInput = $("fileInput");
+  const dropZone = $("dropZone");
+  const uploadStatus = $("uploadStatus");
+  const uploadSubmitBtn = $("uploadSubmitBtn");
+  let uploadBusy = false;
+  let selectedFile = null;
+  let selectedFiles = [];
+
+  function setUploadStatus(kind, text) {
+    uploadStatus.className = "upload-status" + (kind ? " show " + kind : "");
+    uploadStatus.textContent = text || "";
+  }
+
+  function pickFile(file) {
+    if (!file) return;
+    if (!/\.(pdf|docx)$/i.test(file.name)) {
+      selectedFile = null; selectedFiles = []; fileInput.value = "";
+      $("dropText").textContent = "اسحب ملف PDF أو Word هنا أو اضغط للاختيار (يمكنك اختيار أكثر من ملف)";
+      setUploadStatus("error", "يُسمح فقط بملفات PDF أو Word (.docx).");
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      selectedFile = null; selectedFiles = []; fileInput.value = "";
+      $("dropText").textContent = "اسحب ملف PDF أو Word هنا أو اضغط للاختيار (يمكنك اختيار أكثر من ملف)";
+      setUploadStatus("error", "حجم الملف يتجاوز الحد الأقصى (50 ميجابايت).");
+      return;
+    }
+    selectedFile = file;
+    $("dropText").textContent = "تم اختيار " + file.name;
+    setUploadStatus("", "");
+  }
+
+  function openUpload() {
+    if (!state.user) {
+      toast("اختر ملفًا أولًا.");
+      return;
+    }
+    uploadForm.reset();
+    selectedFile = null;
+    selectedFiles = [];
+    fileInput.value = "";
+    $("dropText").textContent = "اسحب ملف PDF أو Word هنا أو اضغط للاختيار (يمكنك اختيار أكثر من ملف)";
+    setUploadStatus("", "");
+    uploadModal.classList.remove("hidden");
+    setTimeout(() => fileInput.focus(), 40);
+  }
+
+  function closeUpload() {
+    if (uploadBusy) return;
+    uploadModal.classList.add("hidden");
+  }
+
+  $("uploadOpenBtn").addEventListener("click", openUpload);
+  $("closeUploadBtn").addEventListener("click", closeUpload);
+  uploadModal.addEventListener("click", (event) => {
+    if (event.target === uploadModal) closeUpload();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !uploadModal.classList.contains("hidden")) closeUpload();
+  });
+
+  fileInput.addEventListener("change", () => {
+    const files = Array.from(fileInput.files || []);
+    if (!files.length) return;
+    selectedFiles = files;
+    pickFile(files[0]);
+    if (files.length > 1) {
+      $("dropText").textContent = "تم اختيار " + files.length + " ملف";
+    }
+  });
+
+  ["dragenter", "dragover"].forEach((name) => {
+    dropZone.addEventListener(name, (event) => {
+      event.preventDefault();
+      dropZone.classList.add("drag");
+    });
+  });
+  ["dragleave", "drop"].forEach((name) => {
+    dropZone.addEventListener(name, (event) => {
+      event.preventDefault();
+      dropZone.classList.remove("drag");
+    });
+  });
+  dropZone.addEventListener("drop", (event) => {
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) {
+      try { fileInput.files = event.dataTransfer.files; } catch (_) { /* read-only in some browsers */ }
+      pickFile(file);
+    }
+  });
+
+  async function uploadRequest(formData) {
+    const doFetch = () => fetch("/documents", {
+      method: "POST",
+      headers: state.token ? { Authorization: "Bearer " + state.token } : {},
+      body: formData,
+    });
+    let res = await doFetch();
+    if (res.status === 401 && state.refresh) {
+      if (await refreshAccessToken()) res = await doFetch();
+    }
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* empty body */ }
+    if (!res.ok) {
+      if (res.status === 401) {
+        clearSession();
+        showLogin();
+      }
+      throw new Error(detailText(data && data.detail, "تعذّر رفع الملف (" + res.status + ")"));
+    }
+    return data;
+  }
+
+  function appendUploadResult(doc) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot";
+    wrap.innerHTML =
+      '<div class="avatar">📄</div>' +
+      '<div class="bubble-wrap">' +
+        '<div class="bubble upload-ok">' +
+          "تمت إضافة <strong>" + esc(doc.title) + "</strong> وفهرسته بنجاح — يمكنك السؤال عنه الآن." +
+          '<div class="doc-meta">' + esc(doc.page_count) + " صفحات · " + esc(doc.chunk_count) + " مقطع مفهرس</div>" +
+        "</div>" +
+        '<div class="msg-meta"><span>مستند جديد</span><span>' + nowLabel() + "</span></div>" +
+      "</div>";
+    messages.appendChild(wrap);
+    scrollDown();
+  }
+
+  uploadForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (uploadBusy) return;
+
+    const file = selectedFile || (fileInput.files && fileInput.files[0]);
+    if (!file) {
+      setUploadStatus("error", "اختر ملف PDF أو Word أولاً.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    const title = $("docTitle").value.trim();
+    if (title) formData.append("title", title);
+    formData.append("doc_type", $("docType").value);
+    const year = $("docYear").value.trim();
+    if (year) formData.append("year", year);
+    formData.append("access_level", $("accessLevel").value);
+
+    uploadBusy = true;
+    uploadSubmitBtn.disabled = true;
+    uploadSubmitBtn.textContent = "جارٍ الرفع والفهرسة…";
+    setUploadStatus("busy", "جارٍ رفع الملف وتحليله وتقطيعه وفهرسته. قد يستغرق هذا دقيقة…");
+
+    try {
+      const data = await uploadRequest(formData);
+      uploadBusy = false;
+      uploadModal.classList.add("hidden");
+      toast("تمت إضافة المستند وفهرسته ✓");
+      if (data && data.document) appendUploadResult(data.document);
+    } catch (err) {
+      uploadBusy = false;
+      setUploadStatus("error", err.message);
+    } finally {
+      uploadSubmitBtn.disabled = false;
+      uploadSubmitBtn.textContent = "رفع وفهرسة";
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    const refresh = state.refresh;
+    clearSession();
+    if (refresh) {
+      try {
+        await api("/auth/logout", { method: "POST", auth: false, body: { refresh_token: refresh } });
+      } catch (_) { /* best effort */ }
+    }
+    showLogin();
+    toast("تم تسجيل الخروج");
+  });
+
+  /* ---------------- boot ---------------- */
+  loadSession();
+  resetChat();
+
+  (async function boot() {
+    if (state.token) {
+      try {
+        await showChat();
+        return;
+      } catch (_) {
+        clearSession();
+      }
+    }
+    showLogin();
+    try { setAuthMode("login"); } catch (_) {}
+  })();
+})();
+</script>
+</body>
+</html>

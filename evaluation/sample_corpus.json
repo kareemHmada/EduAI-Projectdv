@@ -1,0 +1,42 @@
+[
+  {
+    "id": "regulations-en",
+    "title": "University Regulations",
+    "access_level": "public",
+    "language": "en",
+    "pages": [
+      {"page_number": 1, "text": "Chapter 1: General. These regulations govern admission, registration, and graduation for all students of Demo University."},
+      {"page_number": 3, "text": "Article 12: Graduation requirements. The minimum graduation requirement is 120 credit hours. Students must complete all mandatory courses with a passing grade."},
+      {"page_number": 5, "text": "Article 15: Attendance. Students must attend at least 75 percent of lectures in each course to be eligible for the final exam."}
+    ]
+  },
+  {
+    "id": "course-spec-cs101",
+    "title": "CS101 Course Specification",
+    "access_level": "public",
+    "language": "en",
+    "pages": [
+      {"page_number": 1, "text": "Course CS101: Introduction to Computer Science. Credit hours: 3. Prerequisites: none. Learning outcomes include problem solving and basic programming."},
+      {"page_number": 4, "text": "Assessment: 40 percent continuous assessment, 60 percent final exam. Coursework includes two assignments and one project."}
+    ]
+  },
+  {
+    "id": "regulations-ar",
+    "title": "اللائحة الجامعية",
+    "access_level": "public",
+    "language": "ar",
+    "pages": [
+      {"page_number": 2, "text": "المادة الثانية عشرة: متطلبات التخرج. الحد الأدنى للتخرج هو 120 ساعة معتمدة. يجب على الطالب إنجاز جميع المقررات الإجبارية بنجاح."},
+      {"page_number": 5, "text": "المادة الخامسة عشرة: الحضور. يجب على الطالب حضور 75 بالمئة على الأقل من المحاضرات ليكون مؤهلاً للامتحان النهائي."}
+    ]
+  },
+  {
+    "id": "quality-standard",
+    "title": "Quality Assurance Standard",
+    "access_level": "quality",
+    "language": "en",
+    "pages": [
+      {"page_number": 1, "text": "Standard 7: Evidence. Every requirement must have documented evidence linked to a source document and page number. Gaps must be reported; a human makes the final accreditation decision."}
+    ]
+  }
+]
